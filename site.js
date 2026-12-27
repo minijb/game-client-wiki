@@ -56,6 +56,32 @@ document.addEventListener('keydown',e=>{
   }
 })
 document.querySelectorAll('[data-filter],[data-search]').forEach(btn=>btn.onclick=()=>search(btn.dataset.filter))
+document.querySelectorAll('[data-zoom]').forEach(btn=>{
+  btn.hidden=false
+  btn.onclick=()=>{
+    const figure=btn.closest('figure'), chart=figure.querySelector('.chart')
+    const viewer=document.createElement('dialog')
+    viewer.className='diagram-view'
+    viewer.setAttribute('aria-label','放大图表')
+    viewer.innerHTML='<div class="viewer-bar"><span>放大查看</span><button type="button">关闭</button></div>'
+    const left=chart.scrollLeft
+    figure.style.minHeight=figure.offsetHeight+'px'
+    viewer.append(chart)
+    document.body.append(viewer)
+    viewer.querySelector('button').onclick=()=>viewer.close()
+    viewer.onclick=e=>{if(e.target===viewer)viewer.close()}
+    viewer.onclose=()=>{
+      figure.append(chart)
+      figure.style.minHeight=''
+      chart.scrollLeft=left
+      chart.scrollTop=0
+      viewer.remove()
+    }
+    viewer.showModal()
+    chart.scrollTop=0
+    chart.scrollLeft=0
+  }
+})
 document.querySelectorAll('[data-copy]').forEach(btn=>btn.onclick=async()=>{
   const box=btn.closest('.snippet'),label=btn.querySelector('span')
   const lines=Array.from(box.querySelectorAll('[data-line]'),line=>line.textContent)

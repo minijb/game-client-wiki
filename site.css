@@ -99,6 +99,20 @@ article a,.related a:hover{color:var(--accent);text-decoration:underline;text-de
 article ul,article ol{padding-left:1.6em}
 article img{max-width:100%;height:auto;display:block;border-radius:8px;margin:auto}
 article img[src$=".svg"]{width:min(100%,660px)}
+.diagram{margin:1.4em 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.diagram figcaption,.diagram-view .viewer-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;background:var(--soft);font-size:.86rem;font-weight:600}
+.diagram button,.diagram-view button{color:var(--accent);padding:2px 6px;font-size:.86rem}
+.chart{max-width:100%;overflow:auto;overscroll-behavior:contain;letter-spacing:normal}
+.chart svg{display:block;margin:auto;width:100%;height:auto;max-height:780px;stroke-width:1;
+  --_text:var(--text);--_text-muted:var(--text);--_text-sec:var(--text);--_text-faint:var(--muted);
+  --_line:var(--muted);--_arrow:var(--accent);--_node-fill:var(--tint);--_node-stroke:var(--accent);
+  --_inner-stroke:var(--line);--_group-fill:var(--bg);--_group-hdr:var(--soft);--_key-badge:var(--tint)}
+.chart .lifeline{opacity:.6}
+.chart .message text{font-size:12px}
+.chart .actor text{font-weight:650;fill:var(--accent)}
+.diagram-view{margin:auto;width:min(960px,96vw);max-height:92dvh}
+.diagram-view .chart{max-height:calc(92dvh - 56px)}
+.diagram-view .chart svg{min-width:740px;max-height:none}
 article .callout summary{font-weight:600}
 article code{font: .92em/1.65 Consolas,ui-monospace,monospace}
 article :not(pre)>code{background:var(--soft);border:1px solid var(--line);font-size:.9em;padding:.1em .28em;border-radius:5px}

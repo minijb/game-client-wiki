@@ -2,10 +2,10 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>Unity 小游戏共用框架的演进与生命周期 · 客户端手记</title><meta name="description" content="玩家点进地牢，加载到一半退回大厅，又点了一次地牢。第二局已经能走动了，第一局的地图才加载完。此时两个请求的游戏 ID 完全相同，凭什么判断哪张地图可以显示？">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css?v=3e8afdf34f24">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css?v=0a9093504530">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('wiki-theme')||'light'}catch{}</script>
-<script defer src="site.js?v=3e8afdf34f24"></script></head>
-<body id="top" data-version="3e8afdf34f24"><header><div class="bar wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a>
+<script defer src="site.js?v=0a9093504530"></script></head>
+<body id="top" data-version="0a9093504530"><header><div class="bar wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a>
 <nav aria-label="主导航" id="nav"><a href="index.html" >首页</a><a href="quick.html" >速查区</a><a href="labs.html" >实验区</a><a href="docs.html" aria-current="page">文档区</a><a href="interview.html" >面试宝典</a></nav>
 <div class="controls"><button data-search aria-label="搜索知识库"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg></button>
 <button id="theme" aria-label="切换明暗主题"><svg aria-hidden="true" class="lucide lucide-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /> </svg><svg aria-hidden="true" class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg></button>
@@ -47,19 +47,68 @@
 <div class="el-p"><p><strong>退出</strong>时，先作废本次进入，挡住可能同步触发的回调，再停计时器、退订、清理界面和实例。最后一个使用者结束后才释放它持有的资源句柄。Unity 6 的 <a href="https://docs.unity3d.com/cn/6000.0/ScriptReference/Object.Destroy.html" class="external external-link">Object.Destroy</a> 会推迟实际销毁，因此调用 <code>Destroy</code> 的这一行不能证明资源已经无人使用。若采用 YooAsset 2.3.x，参见<a href="https://www.yooasset.com/docs/2.3.x/guide-runtime/ResourceUnload" class="external external-link">句柄与引用计数</a>。</p></div>
 <div class="el-h3"><h3 id="为什么要同时检查编号和状态" data-heading="为什么要同时检查编号和状态">为什么要同时检查编号和状态</h3></div>
 <div class="el-p"><p>把开头那次故障慢放。第一次进入拿到编号 41，第二次进入拿到 42。两个请求都指向地牢，返回顺序不受发起顺序保证。</p></div>
-<div class="el-pre"><div class="mermaid-diagram"><button class="expand-button" aria-label="Expand mermaid diagram" data-view-component="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"></path></svg></button><div class="mermaid" data-clipboard="&quot;sequenceDiagram\n    participant H as 大厅\n    participant F as 流程\n    participant R as 资源服务\n    H->>F: 进入地牢\n    F->>R: 请求 41\n    H->>F: 返回大厅，作废 41\n    H->>F: 再次进入地牢\n    F->>R: 请求 42\n    R-->>F: 42 完成\n    F-->>H: 接受 42，显示新局\n    R-->>F: 41 完成\n    F->>R: 只归还 41 的借用&quot;">sequenceDiagram
-    participant H as 大厅
-    participant F as 流程
-    participant R as 资源服务
-    H-&gt;&gt;F: 进入地牢
-    F-&gt;&gt;R: 请求 41
-    H-&gt;&gt;F: 返回大厅，作废 41
-    H-&gt;&gt;F: 再次进入地牢
-    F-&gt;&gt;R: 请求 42
-    R--&gt;&gt;F: 42 完成
-    F--&gt;&gt;H: 接受 42，显示新局
-    R--&gt;&gt;F: 41 完成
-    F-&gt;&gt;R: 只归还 41 的借用</div><div id="mermaid-container" role="dialog"><div id="mermaid-space"><div class="mermaid-content"></div></div></div></div></div>
+<div class="el-pre"><figure class="diagram"><figcaption>时序图<button type="button" data-zoom="" hidden="">放大查看</button></figcaption><div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 426.615 480" width="426.615" height="480" role="img" aria-label="时序图">
+
+<defs>
+  <marker id="diagram-0-seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)"></polygon>
+  </marker>
+  <marker id="diagram-0-seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="var(--_arrow)" stroke-width="1"></polyline>
+  </marker>
+</defs>
+<line class="lifeline" data-actor="H" x1="70" y1="70" x2="70" y2="450" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4"></line>
+<line class="lifeline" data-actor="F" x1="210" y1="70" x2="210" y2="450" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4"></line>
+<line class="lifeline" data-actor="R" x1="350" y1="70" x2="350" y2="450" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4"></line>
+<g class="message" data-from="H" data-to="F" data-label="进入地牢" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="70" y1="90" x2="210" y2="90" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-seq-arrow)"></line>
+  <text x="140" y="80" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">进入地牢</text>
+</g>
+<g class="message" data-from="F" data-to="R" data-label="请求 41" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="210" y1="130" x2="350" y2="130" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-seq-arrow)"></line>
+  <text x="280" y="120" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">请求 41</text>
+</g>
+<g class="message" data-from="H" data-to="F" data-label="返回大厅，作废 41" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="70" y1="170" x2="210" y2="170" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-seq-arrow)"></line>
+  <text x="140" y="160" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">返回大厅，作废 41</text>
+</g>
+<g class="message" data-from="H" data-to="F" data-label="再次进入地牢" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="70" y1="210" x2="210" y2="210" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-seq-arrow)"></line>
+  <text x="140" y="200" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">再次进入地牢</text>
+</g>
+<g class="message" data-from="F" data-to="R" data-label="请求 42" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="210" y1="250" x2="350" y2="250" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-seq-arrow)"></line>
+  <text x="280" y="240" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">请求 42</text>
+</g>
+<g class="message" data-from="R" data-to="F" data-label="42 完成" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="350" y1="290" x2="210" y2="290" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#diagram-0-seq-arrow)"></line>
+  <text x="280" y="280" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">42 完成</text>
+</g>
+<g class="message" data-from="F" data-to="H" data-label="接受 42，显示新局" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="210" y1="330" x2="70" y2="330" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#diagram-0-seq-arrow)"></line>
+  <text x="140" y="320" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">接受 42，显示新局</text>
+</g>
+<g class="message" data-from="R" data-to="F" data-label="41 完成" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="350" y1="370" x2="210" y2="370" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#diagram-0-seq-arrow)"></line>
+  <text x="280" y="360" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">41 完成</text>
+</g>
+<g class="message" data-from="F" data-to="R" data-label="只归还 41 的借用" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="210" y1="410" x2="350" y2="410" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-seq-arrow)"></line>
+  <text x="280" y="400" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">只归还 41 的借用</text>
+</g>
+<g class="actor" data-id="H" data-label="大厅" data-type="participant">
+  <rect x="30" y="30" width="80" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1"></rect>
+  <text x="70" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">大厅</text>
+</g>
+<g class="actor" data-id="F" data-label="流程" data-type="participant">
+  <rect x="170" y="30" width="80" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1"></rect>
+  <text x="210" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">流程</text>
+</g>
+<g class="actor" data-id="R" data-label="资源服务" data-type="participant">
+  <rect x="303.385" y="30" width="93.22999999999999" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1"></rect>
+  <text x="350" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">资源服务</text>
+</g>
+</svg></div></figure></div>
 <div class="el-p"><p>如果 41 在 42 仍处于加载中时到达，<strong>只检查状态</strong>就会误收。如果 41 在退出后、42 发起前到达，最近一次发出的编号仍是 41，<strong>只比较编号</strong>同样会误收。接受条件必须同时满足“属于这次进入”和“仍在等待结果”。</p></div>
 <div class="el-p"><p>下面的 C# 类只负责判定请求是否有效。整个大厅复用同一个 <code>GameFlow</code>，所有调用在主线程串行执行。<code>Begin</code> 生成新编号，<code>TryEnter</code> 接受加载结果，<code>TryExit</code> 结束本次进入。示例省略结算，把业务清理放在外层。</p></div>
 <div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>csharp</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="csharp" data-theme="github-light github-dark"><code data-language="csharp" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">public</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword"> sealed</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword"> class</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function"> GameFlow</span></span>

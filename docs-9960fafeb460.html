@@ -2,10 +2,10 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>Unity 用 HybridCLR 和 YooAsset 更新背包逻辑 · 客户端手记</title><meta name="description" content="背包原来只按品质排序。现在要让同品质的物品按 ID 升序排列。玩家已经安装了游戏，只下载一个文件，下一次打开游戏时，排序规则怎么就变了？">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css?v=3e8afdf34f24">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css?v=0a9093504530">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('wiki-theme')||'light'}catch{}</script>
-<script defer src="site.js?v=3e8afdf34f24"></script></head>
-<body id="top" data-version="3e8afdf34f24"><header><div class="bar wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a>
+<script defer src="site.js?v=0a9093504530"></script></head>
+<body id="top" data-version="0a9093504530"><header><div class="bar wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a>
 <nav aria-label="主导航" id="nav"><a href="index.html" >首页</a><a href="quick.html" >速查区</a><a href="labs.html" >实验区</a><a href="docs.html" aria-current="page">文档区</a><a href="interview.html" >面试宝典</a></nav>
 <div class="controls"><button data-search aria-label="搜索知识库"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg></button>
 <button id="theme" aria-label="切换明暗主题"><svg aria-hidden="true" class="lucide lucide-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /> </svg><svg aria-hidden="true" class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg></button>
@@ -45,15 +45,61 @@
 <li><span class="list-bullet"></span><strong>中间语言（IL）</strong>描述方法里要做的事。比较两次、条件跳转、返回结果，都能表示成指令。IL 还需要能执行它的运行环境。</li>
 </ul></div>
 <div class="el-p"><p>同样从程序集出发，主包和热更代码各有一条执行路径。</p></div>
-<div class="el-pre"><div class="mermaid-diagram"><button class="expand-button" aria-label="Expand mermaid diagram" data-view-component="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"></path></svg></button><div class="mermaid" data-clipboard="&quot;flowchart TD\n    S[\&quot;C# 脚本按程序集编译\&quot;] --> A[\&quot;主包程序集\&quot;]\n    S --> B[\&quot;Bag.HotUpdate.dll\&quot;]\n    A --> C[\&quot;构建时由 IL2CPP 转为 C++\&quot;]\n    C --> D[\&quot;编译成目标平台机器码\&quot;]\n    D --> G[\&quot;运行主包代码\&quot;]\n    B --> E[\&quot;下载并加载 DLL\&quot;]\n    E --> F[\&quot;解释执行新比较方法\&quot;]\n    G <-->|桥接调用| F&quot;">flowchart TD
-    S["C# 脚本按程序集编译"] --&gt; A["主包程序集"]
-    S --&gt; B["Bag.HotUpdate.dll"]
-    A --&gt; C["构建时由 IL2CPP 转为 C++"]
-    C --&gt; D["编译成目标平台机器码"]
-    D --&gt; G["运行主包代码"]
-    B --&gt; E["下载并加载 DLL"]
-    E --&gt; F["解释执行新比较方法"]
-    G &lt;--&gt;|桥接调用| F</div><div id="mermaid-container" role="dialog"><div id="mermaid-space"><div class="mermaid-content"></div></div></div></div></div>
+<div class="el-pre"><figure class="diagram"><figcaption>流程图<button type="button" data-zoom="" hidden="">放大查看</button></figcaption><div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412.8829999999999 453.70000000000005" width="412.8829999999999" height="453.70000000000005" role="img" aria-label="流程图">
+
+<defs>
+  <marker id="diagram-0-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round"></polygon>
+  </marker>
+  <marker id="diagram-0-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round"></polygon>
+  </marker>
+</defs>
+<polyline class="edge" data-from="S" data-to="A" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="221.81724999999997,52.900000000000006 221.81724999999997,67.9 119.59649999999999,67.9 119.59649999999999,82.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-arrowhead)"></polyline>
+<polyline class="edge" data-from="S" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="221.81724999999997,52.900000000000006 221.81724999999997,67.9 324.03799999999995,67.9 324.03799999999995,275.30000000000007" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-arrowhead)"></polyline>
+<polyline class="edge" data-from="A" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="119.59649999999999,119.80000000000001 119.59649999999998,149.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-arrowhead)"></polyline>
+<polyline class="edge" data-from="C" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="119.59649999999998,186.70000000000002 119.59649999999999,216.70000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-arrowhead)"></polyline>
+<polyline class="edge" data-from="D" data-to="G" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="119.59649999999999,253.60000000000002 119.59649999999999,275.30000000000007" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-arrowhead)"></polyline>
+<polyline class="edge" data-from="B" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="324.0379999999999,312.20000000000005 324.038,333.9000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-arrowhead)"></polyline>
+<polyline class="edge" data-from="E" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="324.038,370.80000000000007 324.0379999999999,388.80000000000007 251.03891666666664,388.80000000000007 251.03891666666664,400.80000000000007" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-arrowhead)"></polyline>
+<polyline class="edge" data-from="G" data-to="F" data-style="solid" data-arrow-start="true" data-arrow-end="true" data-label="桥接调用" points="119.59649999999999,312.20000000000005 119.59649999999998,388.80000000000007 192.5955833333333,388.80000000000007 192.5955833333333,400.80000000000007" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-arrowhead)" marker-start="url(#diagram-0-arrowhead-start)"></polyline>
+<g class="edge-label" data-from="G" data-to="F" data-label="桥接调用">
+  <rect x="86.59649999999996" y="345.50000000000006" width="65.17" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1"></rect>
+  <text x="119.18149999999997" y="360.65000000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">桥接调用</text>
+</g>
+<g class="node" data-id="S" data-label="C# 脚本按程序集编译" data-shape="rectangle">
+  <rect x="132.29975" y="16" width="179.03499999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="221.81724999999997" y="34.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">C# 脚本按程序集编译</text>
+</g>
+<g class="node" data-id="A" data-label="主包程序集" data-shape="rectangle">
+  <rect x="61.571499999999986" y="82.9" width="116.05" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="119.59649999999999" y="101.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">主包程序集</text>
+</g>
+<g class="node" data-id="B" data-label="Bag.HotUpdate.dll" data-shape="rectangle">
+  <rect x="251.19299999999996" y="275.30000000000007" width="145.69" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="324.03799999999995" y="293.75000000000006" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Bag.HotUpdate.dll</text>
+</g>
+<g class="node" data-id="C" data-label="构建时由 IL2CPP 转为 C++" data-shape="rectangle">
+  <rect x="16" y="149.8" width="207.19299999999996" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="119.59649999999998" y="168.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">构建时由 IL2CPP 转为 C++</text>
+</g>
+<g class="node" data-id="D" data-label="编译成目标平台机器码" data-shape="rectangle">
+  <rect x="24.521499999999996" y="216.70000000000002" width="190.14999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="119.59649999999999" y="235.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">编译成目标平台机器码</text>
+</g>
+<g class="node" data-id="G" data-label="运行主包代码" data-shape="rectangle">
+  <rect x="54.16149999999998" y="275.30000000000007" width="130.87" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="119.59649999999999" y="293.75000000000006" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">运行主包代码</text>
+</g>
+<g class="node" data-id="E" data-label="下载并加载 DLL" data-shape="rectangle">
+  <rect x="251.56349999999998" y="333.9000000000001" width="144.94899999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="324.03799999999995" y="352.3500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">下载并加载 DLL</text>
+</g>
+<g class="node" data-id="F" data-label="解释执行新比较方法" data-shape="rectangle">
+  <rect x="134.15224999999998" y="400.80000000000007" width="175.32999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="221.81724999999997" y="419.25000000000006" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">解释执行新比较方法</text>
+</g>
+</svg></div></figure></div>
 <div class="el-p"><p>在发布前就编译出目标平台机器码，叫提前编译（AOT）。普通 IL2CPP 构建中，旧比较函数已经变成安装包里的机器码。覆盖下载目录里的同名 DLL，不会让现有按钮自动改去执行新方法。</p></div>
 <div class="el-p"><p>接入 HybridCLR 后，主包仍然包含原生启动代码。不同的是，运行时还具备动态登记新程序集和解释指令的能力。这条路线不依赖设备上即时生成新机器码（JIT），适合需要遵守 AOT 限制的环境。参见 <a href="https://docs.unity3d.com/cn/6000.0/Manual/scripting-backends-il2cpp.html" class="external external-link">Unity 6 的 IL2CPP 构建流程</a>、<a href="https://docs.unity3d.com/cn/6000.0/Manual/scripting-restrictions.html" class="external external-link">脚本限制</a>与 <a href="https://www.hybridclr.cn/docs/9.x/intro" class="external external-link">HybridCLR 运行时架构</a>。</p></div>
 <div class="el-h3"><h3 id="加载-dll-时到底登记了什么" data-heading="加载 DLL 时到底登记了什么">加载 DLL 时到底登记了什么</h3></div>
