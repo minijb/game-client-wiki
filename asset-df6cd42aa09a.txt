@@ -1,0 +1,12 @@
+Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
+Lua 5.1
+dense | ipairs=[1=A,2=false,3=C] | pairs(raw)=[1=A,2=false,3=C,label=bag]
+gap-2 | ipairs=[1=A] | pairs(raw)=[1=A,3=C,label=bag]
+gap-1 | ipairs=[] | pairs(raw)=[2=false,3=C,label=bag]
+PASS: 3 cases, 6 checks
+Lua 5.4.2  Copyright (C) 1994-2020 Lua.org, PUC-Rio
+Lua 5.4
+dense | ipairs=[1=A,2=false,3=C] | pairs(raw)=[label=bag,1=A,2=false,3=C]
+gap-2 | ipairs=[1=A] | pairs(raw)=[label=bag,1=A,3=C]
+gap-1 | ipairs=[] | pairs(raw)=[label=bag,2=false,3=C]
+PASS: 3 cases, 6 checks

@@ -1,0 +1,5 @@
+mode,max_size,prep_created,prep_active,prep_idle,prep_discarded,burst_created,final_idle
+none,4,0,0,0,0,4,4
+serial,4,1,0,1,0,3,4
+batch,4,4,0,4,0,0,4
+batch,2,4,0,2,2,2,2
