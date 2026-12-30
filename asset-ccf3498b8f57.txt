@@ -1,0 +1,16 @@
+﻿base: finish=8 zeroSlack=ACEF
+id ES EF LS LF slack
+A 0 1 0 1 0
+B 1 4 3 6 2
+C 1 6 1 6 0
+D 4 5 6 7 2
+E 6 7 6 7 0
+F 7 8 7 8 0
+faster-hero: finish=8 zeroSlack=ACEF
+tie: finish=6 zeroSlack=ABCDEF
+faster-map: finish=6 zeroSlack=ABDF
+shop-blocks: finish=11 zeroSlack=ABDGEF
+shop-still-blocks: finish=11 zeroSlack=ABDGEF
+group-A: attempts=100 ok=100 mean=6.40 median=6.0 rank=95 P95=8 failures=0
+group-B: attempts=100 ok=98 mean=5.71 median=5.0 rank=94 P95=15 failures=2
+PASS

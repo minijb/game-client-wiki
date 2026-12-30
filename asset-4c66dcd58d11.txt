@@ -1,0 +1,24 @@
+<module name="">
+  <enum name="EffectKind">
+    <var name="Hit" value="1"/>
+    <var name="Burn" value="2"/>
+  </enum>
+  <bean name="Effect">
+    <var name="id" type="int"/>
+    <var name="kind" type="EffectKind"/>
+    <var name="damage" type="int"/>
+  </bean>
+  <table name="TbEffect" value="Effect" index="id" input="Effect.xlsx"/>
+
+  <bean name="SkillEffect">
+    <var name="effect_id" type="int#ref=TbEffect"/>
+    <var name="delay_ms" type="int#range=[0,5000]"/>
+  </bean>
+  <bean name="Skill">
+    <var name="id" type="int"/>
+    <var name="flight_ms" type="int#range=[1,10000]"/>
+    <var name="height_cm" type="int#range=[0,500]"/>
+    <var name="effects" type="(list#sep=|),(SkillEffect#sep=,)"/>
+  </bean>
+  <table name="TbSkill" value="Skill" index="id" input="Skill.xlsx"/>
+</module>

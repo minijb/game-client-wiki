@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>两个姿势各取一半，手臂怎么短了 · 客户端手记</title><meta name="description" content="训练场要让角色从平举切换到抬刀，两端都伸直手臂。若把两张画面上对应的肘、手和刀尖分别取中点，手会从离肩 60 cm 缩到 42.426 cm。先预测哪一段变短，再把过渡停在正中间。">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css?v=9b4a128e0979">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('wiki-theme')||'light'}catch{}</script>
+<script defer src="site.js?v=9b4a128e0979"></script></head>
+<body id="top" data-version="9b4a128e0979"><header><div class="bar wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a>
+<nav aria-label="主导航" id="nav"><a href="index.html" >首页</a><a href="quick.html" >速查区</a><a href="labs.html" >实验区</a><a href="docs.html" >文档区</a><a href="tutorials.html" aria-current="page">教程区</a><a href="interview.html" >面试宝典</a></nav>
+<div class="controls"><button data-search aria-label="搜索知识库"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg></button>
+<button id="theme" aria-label="切换明暗主题"><svg aria-hidden="true" class="lucide lucide-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /> </svg><svg aria-hidden="true" class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg></button>
+<a aria-label="GitHub 仓库" href="https://github.com/minijb/game-client-wiki"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1a11.3 11.3 0 0 0-3.56 22c.57.1.77-.25.77-.55v-2.14c-3.16.69-3.83-1.34-3.83-1.34-.52-1.32-1.26-1.67-1.26-1.67-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.74 2.66 1.24 3.31.94.1-.74.4-1.24.73-1.53-2.52-.29-5.18-1.27-5.18-5.62 0-1.24.45-2.26 1.18-3.05-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.12 1.16a10.7 10.7 0 0 1 5.68 0c2.17-1.47 3.12-1.16 3.12-1.16.62 1.57.23 2.73.12 3.02.73.79 1.17 1.81 1.17 3.05 0 4.36-2.66 5.32-5.2 5.6.41.36.77 1.04.77 2.1v3.18c0 .31.21.66.78.55A11.3 11.3 0 0 0 12 1Z"/></svg></a>
+<button id="menu" aria-label="展开导航" aria-controls="nav" aria-expanded="false"><svg aria-hidden="true" class="lucide lucide-menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /> </svg></button></div></div></header>
+<main class="reader" data-course="arena-pose" data-chapters="key-time short-arc chain blend inverse-bind skin" data-lesson="blend">
+<aside class="tree"><h3><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg>系列目录</h3><div class="book-tree"><a href="tutorials-ceb0a8885200.html" >从关键帧到骨骼动画系统</a><div class="course-meter"><progress max="6" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 6 章 · 0%</span></div><details ><summary>01 在正确的时刻抬刀</summary><a href="tutorials-488e6305c0e1.html" ><span data-marker="key-time">1</span>抬刀半秒，肩膀怎么少转了一半</a><a href="tutorials-d41e49875448.html" ><span data-marker="short-arc">2</span>只差二十度，刀怎么转了一大圈</a></details><details open><summary>02 从关节到刀尖</summary><a href="tutorials-02e7f23bfc6d.html" ><span data-marker="chain">3</span>肩膀抬起来了，刀为什么还在原地</a><a href="tutorials-ba67614f97eb.html" aria-current="page"><span data-marker="blend">4</span>两个姿势各取一半，手臂怎么短了</a></details><details ><summary>03 让袖子跟着手臂弯</summary><a href="tutorials-864deac3eb9a.html" ><span data-marker="inverse-bind">5</span>还没播放动作，护腕怎么飞出去了</a><a href="tutorials-f90423fa87e3.html" ><span data-marker="skin">6</span>骨长没变，袖子为什么在肘弯处变瘪</a></details>
+    <a class="project-link" href="tutorials-ceb0a8885200.html#%E9%85%8D%E5%A5%97%E5%B7%A5%E7%A8%8B"><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg> 配套工程</a></div></aside>
+<div class="paper"><div class="crumb"><a href="index.html">首页</a> / <a href="tutorials.html">教程区</a> / CSharp</div>
+<h1>两个姿势各取一半，手臂怎么短了</h1><div class="metadata"><time>更新于 2026-12-30</time><button class="chip" data-filter="动画">动画</button></div>
+
+<details class="mobile-index"><summary>系列目录与本页章节</summary><div class="tree"><div class="book-tree"><a href="tutorials-ceb0a8885200.html" >从关键帧到骨骼动画系统</a><div class="course-meter"><progress max="6" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 6 章 · 0%</span></div><details ><summary>01 在正确的时刻抬刀</summary><a href="tutorials-488e6305c0e1.html" ><span data-marker="key-time">1</span>抬刀半秒，肩膀怎么少转了一半</a><a href="tutorials-d41e49875448.html" ><span data-marker="short-arc">2</span>只差二十度，刀怎么转了一大圈</a></details><details open><summary>02 从关节到刀尖</summary><a href="tutorials-02e7f23bfc6d.html" ><span data-marker="chain">3</span>肩膀抬起来了，刀为什么还在原地</a><a href="tutorials-ba67614f97eb.html" aria-current="page"><span data-marker="blend">4</span>两个姿势各取一半，手臂怎么短了</a></details><details ><summary>03 让袖子跟着手臂弯</summary><a href="tutorials-864deac3eb9a.html" ><span data-marker="inverse-bind">5</span>还没播放动作，护腕怎么飞出去了</a><a href="tutorials-f90423fa87e3.html" ><span data-marker="skin">6</span>骨长没变，袖子为什么在肘弯处变瘪</a></details>
+    <a class="project-link" href="tutorials-ceb0a8885200.html#%E9%85%8D%E5%A5%97%E5%B7%A5%E7%A8%8B"><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg> 配套工程</a></div></div><a class="level2" href="#%E5%8F%AA%E6%94%B9%E5%8F%98%E6%B7%B7%E5%90%88%E7%9A%84%E4%BD%8D%E7%BD%AE">只改变混合的位置</a><a class="level2" href="#%E6%8A%8A%E6%B7%B7%E5%90%88%E7%A7%BB%E5%88%B0%E7%BB%84%E8%A3%85%E9%AA%A8%E6%9E%B6%E4%B9%8B%E5%89%8D">把混合移到组装骨架之前</a><a class="level2" href="#%E6%8D%A2%E6%88%90%E5%B1%88%E8%82%98%E4%B8%BA%E4%BB%80%E4%B9%88%E8%82%A9%E5%88%B0%E6%89%8B%E4%BB%8D%E4%BC%9A%E5%8F%98%E7%9F%AD">换成屈肘，为什么肩到手仍会变短</a><a class="level2" href="#%E9%AA%A8%E9%95%BF%E5%AF%B9%E4%BA%86%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8A%A8%E4%BD%9C%E8%BF%98%E4%BC%9A%E8%B7%B3">骨长对了，为什么动作还会跳</a></details>
+<div class="lesson-info">第 4 章　/　共 6 章　·　<a href="tutorials-ceb0a8885200.html">从关键帧到骨骼动画系统</a>
+    <div>前置章节　<a href="tutorials-02e7f23bfc6d.html">肩膀抬起来了，刀为什么还在原地</a></div></div><article><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p><a href="tutorials-ceb0a8885200.html" class="internal internal-link alias" data-slug="tutorials-ceb0a8885200">课程总览</a> · <a href="asset-81709a29bb0e.zip" class="internal internal-link alias" data-slug="asset-81709a29bb0e.zip" download="ArenaPose-1.0.zip">源码包</a> · <code>dotnet run -- mix</code></p></div>
+<div class="el-p"><p>训练场要让角色从平举切换到抬刀，两端都伸直手臂。若把两张画面上对应的肘、手和刀尖分别取中点，手会从离肩 60 cm 缩到 42.426 cm。先预测哪一段变短，再把过渡停在正中间。</p></div>
+<div class="el-h2"><h2 id="只改变混合的位置" data-heading="只改变混合的位置">只改变混合的位置</h2></div>
+<div class="el-p"><p>A 固定在 0 秒，B 先选 0.8 秒的抬肩姿势。权重 <code>w = 0</code> 表示完全采用 A，<code>w = 1</code> 表示完全采用 B。先点两端，确认左右图一致。切到各半，比较前臂长、肩到手的距离和刀尖。</p></div>
+<div class="el-div"><div data-wiki-demo="pose-blend"></div></div>
+<div class="el-p"><p>不用运行脚本也可以按表复算。以肩为原点，下表单位是厘米。每一格记录同一个点的模型坐标。</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>做法</th><th>肘</th><th>手</th><th>刀尖</th></tr></thead><tbody><tr><td>A 平举</td><td>(32, 0)</td><td>(60, 0)</td><td>(100, 0)</td></tr><tr><td>B 抬肩 90°</td><td>(0, 32)</td><td>(0, 60)</td><td>(0, 100)</td></tr><tr><td>两组坐标取中点</td><td>(16, 16)</td><td>(30, 30)</td><td>(50, 50)</td></tr><tr><td>肩转到 45°，肘保持伸直</td><td>(22.627, 22.627)</td><td>(42.426, 42.426)</td><td>(70.711, 70.711)</td></tr></tbody></table></div></div>
+<div class="el-p"><p>运行 <code>dotnet run -- mix</code>，<code>chordGrip</code> 和 <code>localGrip</code> 就是表中后两行的手。前者沿两个手部端点的连线走，后者随肩沿半径 60 cm 的圆弧走。在直臂的这个例子里，直接插值给出的手是 <code>(60(1−w), 60w)</code>。勾股定理给出它到肩的距离 <code>60√((1−w)²+w²)</code>。最短处恰在各半，长度只剩原来的 <code>1/√2</code>。如果只验 A 和 B，两种方法都能过关。</p></div>
+<div class="el-h2"><h2 id="把混合移到组装骨架之前" data-heading="把混合移到组装骨架之前">把混合移到组装骨架之前</h2></div>
+<div class="el-p"><p>保留 <code>Program.Mix</code> 的 <code>Vector3.Lerp</code> 当反例。运行时沿 <code>Program.Frame</code> 的顺序，先取 B 在指定时刻的局部姿势，在 <code>Swing.Blend</code> 里分别对肩、肘做 <code>Arc</code>，最后只组装一次骨架。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>csharp</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="csharp" data-theme="github-light github-dark"><code data-language="csharp" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">var</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> p</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> Swing</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">Blend</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">(</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">Swing</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">Rest</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">,</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> Swing</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">Sample</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">(</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">t</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">),</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> w</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">);</span></span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">var</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> r</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> Rig</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">Build</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">(</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">p</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">);</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>这里有两次容易混淆的插值。<code>Sample(t)</code> 在同一条动画里按秒数找到姿势，<code>Blend</code> 再按过渡权重混入原来的平举。例子里 A 永远静止，B 的时间和权重可独立调节。上臂和前臂长度仍只由 <code>Rig.Build</code> 的常量决定。<a href="https://github.com/guillaumeblanc/ozz-animation/blob/0.16.0/samples/blend/sample_blend.cc" class="external external-link">ozz-animation 0.16.0 的混合样例</a>也先用 <code>BlendingJob</code> 处理局部变换，再把结果交给 <code>LocalToModelJob</code>。它还涉及多层权重和片段播放速度，这里只保留两层之间的顺序。</p></div>
+<div class="el-p"><p>运行 <code>dotnet run -- frame 0.8 0.5</code>，在生成的 <code>pose.svg</code> 右下格看橙色刀尖和紫色的错误坐标。图中的紫点只比较刀尖，交互演示同时显示整条骨架。</p></div>
+<div class="el-h2"><h2 id="换成屈肘为什么肩到手仍会变短" data-heading="换成屈肘，为什么肩到手仍会变短">换成屈肘，为什么肩到手仍会变短</h2></div>
+<div class="el-p"><p>点「屈肘 90°」，相当于把 B 切到 0.2 秒，<code>w</code> 保持 0.5。现在只有肘在弯，肘位置仍为 <code>(32, 0)</code>。直接插值得到手 <code>(46, 14)</code>，减去肘再求长度，前臂只剩 19.799 cm。运行 <code>dotnet run -- frame 0.2 0.5</code>，局部旋转得到手 <code>(51.799, 19.799)</code>，前臂仍长 28 cm。这个姿势下<strong>肩到手的距离本来就会变短</strong>。把手到肩恒为 60 cm 当通用断言会误判正确的弯肘。</p></div>
+<div class="el-h2"><h2 id="骨长对了为什么动作还会跳" data-heading="骨长对了，为什么动作还会跳">骨长对了，为什么动作还会跳</h2></div>
+<div class="el-p"><p>先猜一种会通过两端和中点的错误。假设提前把动作权重取整到最近的半档，0、0.5 和 1 都不会动，其他权重却只能跳到这三档之一。骨架仍按 32、28、40 cm 三段组装，量长度看不出错。把滑杆拖到 25% 和 75%，看「局部旋转混合」的刀尖。再在终端里用同一组输入对照。</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>命令</th><th style="text-align:right;">肘局部角</th><th>正确刀尖，cm</th></tr></thead><tbody><tr><td><code>dotnet run -- frame 0.2 0.25</code></td><td style="text-align:right;">22.5°</td><td>(94.824, 26.022)</td></tr><tr><td><code>dotnet run -- frame 0.2 0.75</code></td><td style="text-align:right;">67.5°</td><td>(58.022, 62.824)</td></tr></tbody></table></div></div>
+<div class="el-p"><p>这里肩角为零，肘到刀尖共 68 cm，整段朝向 α 等于 <code>90° × w</code>。刀尖应为 <code>(32 + 68 cos α, 68 sin α)</code>。即使不打开演示，拿上表两行也能独立验算。</p></div>
+<div class="el-p"><p>在副本 <code>Rig.cs</code> 的 <code>Swing.Blend</code> 中，保留肩的计算和参数检查，只把肘的 <code>Arc(a.Elbow, b.Elbow, w)</code> 改为 <code>Arc(a.Elbow, b.Elbow, MathF.Round(w * 2) / 2)</code>。运行第一行命令时，0.25 乘 2 得到 0.5，默认舍入到最近的偶数 0。刀尖退到 (100, 0)。重跑 <code>mix</code>，前面的各半样例仍正确，随后 <code>quarter elbow</code> 会报 0 与 22.5 不符。还原后再跑 <code>mix</code> 和 <code>time</code>，因为采样与过渡都调用了 <code>Blend</code>。</p></div>
+<div class="el-p"><p>排错时分别量肩到肘、肘到手和手到刀尖。三段都正确，才能把问题继续往外查。下一章把护腕固定到前臂上，看看为什么骨架对了，衣服仍有可能错位。</p></div>
+<div class="el-p"><p>上一章 <a href="tutorials-02e7f23bfc6d.html" class="internal internal-link alias" data-slug="tutorials-02e7f23bfc6d">肩膀抬起来了，刀为什么还在原地</a>　·　下一章 <a href="tutorials-864deac3eb9a.html" class="internal internal-link alias" data-slug="tutorials-864deac3eb9a">还没播放动作，护腕怎么飞出去了</a></p></div></div></article><div class="chips assets"><a class="chip" href="asset-81709a29bb0e.zip" download="ArenaPose-1.0.zip">↓ ArenaPose-1.0.zip</a></div><section class="chapter-end">
+    
+    <div class="book-actions"><button class="start" data-complete aria-pressed="false">标记本章已完成</button><div class="course-meter"><progress max="6" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 6 章 · 0%</span></div></div>
+    <div class="neighbors"><a href="tutorials-02e7f23bfc6d.html">← 上一章 · 肩膀抬起来了，刀为什么还在原地</a>
+    <a href="tutorials-864deac3eb9a.html">下一章 · 还没播放动作，护腕怎么飞出去了 →</a></div></section><div class="mobile-refs"><h3>反向引用 · 3</h3><a  href="tutorials-864deac3eb9a.html">从关键帧到骨骼动画系统 · 还没播放动作，护腕怎么飞出去了</a><a  href="tutorials-02e7f23bfc6d.html">从关键帧到骨骼动画系统 · 肩膀抬起来了，刀为什么还在原地</a><a  href="tutorials-ceb0a8885200.html">从关键帧到骨骼动画系统</a></div></div>
+<aside class="outline"><h3><svg aria-hidden="true" class="lucide lucide-list" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" /> </svg>本页目录</h3><a class="level2" href="#%E5%8F%AA%E6%94%B9%E5%8F%98%E6%B7%B7%E5%90%88%E7%9A%84%E4%BD%8D%E7%BD%AE">只改变混合的位置</a><a class="level2" href="#%E6%8A%8A%E6%B7%B7%E5%90%88%E7%A7%BB%E5%88%B0%E7%BB%84%E8%A3%85%E9%AA%A8%E6%9E%B6%E4%B9%8B%E5%89%8D">把混合移到组装骨架之前</a><a class="level2" href="#%E6%8D%A2%E6%88%90%E5%B1%88%E8%82%98%E4%B8%BA%E4%BB%80%E4%B9%88%E8%82%A9%E5%88%B0%E6%89%8B%E4%BB%8D%E4%BC%9A%E5%8F%98%E7%9F%AD">换成屈肘，为什么肩到手仍会变短</a><a class="level2" href="#%E9%AA%A8%E9%95%BF%E5%AF%B9%E4%BA%86%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8A%A8%E4%BD%9C%E8%BF%98%E4%BC%9A%E8%B7%B3">骨长对了，为什么动作还会跳</a><h3>反向引用 · 3</h3><a  href="tutorials-864deac3eb9a.html">从关键帧到骨骼动画系统 · 还没播放动作，护腕怎么飞出去了</a><a  href="tutorials-02e7f23bfc6d.html">从关键帧到骨骼动画系统 · 肩膀抬起来了，刀为什么还在原地</a><a  href="tutorials-ceb0a8885200.html">从关键帧到骨骼动画系统</a></aside>
+</main>
+<footer><div class="wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a><span>580 篇知识条目　·　由 <a href="https://quartz.jzhao.xyz/">Quartz</a> 构建</span><a href="#top">回到顶部 ↑</a></div></footer>
+<dialog id="search" aria-label="搜索知识库"><div class="query"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg><input type="search" placeholder="搜索标题、正文、标签或 API" aria-label="关键词" autofocus><button aria-label="关闭搜索"><svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button></div><div id="results" aria-live="polite"></div></dialog>
+</body></html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>一毫米的逆流怎么让攻击落空 · 客户端手记</title><meta name="description" content="课程总览  ·  完整工程  ·  dotnet run -- step">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css?v=9b4a128e0979">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('wiki-theme')||'light'}catch{}</script>
+<script defer src="site.js?v=9b4a128e0979"></script></head>
+<body id="top" data-version="9b4a128e0979"><header><div class="bar wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a>
+<nav aria-label="主导航" id="nav"><a href="index.html" >首页</a><a href="quick.html" >速查区</a><a href="labs.html" >实验区</a><a href="docs.html" >文档区</a><a href="tutorials.html" aria-current="page">教程区</a><a href="interview.html" >面试宝典</a></nav>
+<div class="controls"><button data-search aria-label="搜索知识库"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg></button>
+<button id="theme" aria-label="切换明暗主题"><svg aria-hidden="true" class="lucide lucide-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /> </svg><svg aria-hidden="true" class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg></button>
+<a aria-label="GitHub 仓库" href="https://github.com/minijb/game-client-wiki"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1a11.3 11.3 0 0 0-3.56 22c.57.1.77-.25.77-.55v-2.14c-3.16.69-3.83-1.34-3.83-1.34-.52-1.32-1.26-1.67-1.26-1.67-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.74 2.66 1.24 3.31.94.1-.74.4-1.24.73-1.53-2.52-.29-5.18-1.27-5.18-5.62 0-1.24.45-2.26 1.18-3.05-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.12 1.16a10.7 10.7 0 0 1 5.68 0c2.17-1.47 3.12-1.16 3.12-1.16.62 1.57.23 2.73.12 3.02.73.79 1.17 1.81 1.17 3.05 0 4.36-2.66 5.32-5.2 5.6.41.36.77 1.04.77 2.1v3.18c0 .31.21.66.78.55A11.3 11.3 0 0 0 12 1Z"/></svg></a>
+<button id="menu" aria-label="展开导航" aria-controls="nav" aria-expanded="false"><svg aria-hidden="true" class="lucide lucide-menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /> </svg></button></div></div></header>
+<main class="reader" data-course="arena-physics" data-chapters="first-dash integrate sweep-walls trade surface buoyancy viewer input-gate late-dodge proof" data-lesson="first-dash">
+<aside class="tree"><h3><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg>系列目录</h3><div class="book-tree"><a href="tutorials-a48f0d7a2d01.html" >帧同步物理与水体 · 复算一场浅水据点争夺</a><div class="course-meter"><progress max="10" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 10 章 · 0%</span></div><details open><summary>01 让角色跳起来</summary><a href="tutorials-7f7d023daf87.html" aria-current="page"><span data-marker="first-dash">1</span>一毫米的逆流怎么让攻击落空</a><a href="tutorials-2c18ad55382e.html" ><span data-marker="integrate">2</span>起跳二十步，为什么只升高七百六十毫米</a></details><details ><summary>02 墙与命中</summary><a href="tutorials-35aee4a213c3.html" ><span data-marker="sweep-walls">3</span>一步跨过两堵墙，该停在哪里</a><a href="tutorials-bfc54e96206a.html" ><span data-marker="trade">4</span>两人同时冲刺，谁先扣血</a></details><details ><summary>03 可以复算的浅水</summary><a href="tutorials-301e24cd8f4b.html" ><span data-marker="surface">5</span>同一片浪，怎样在两台机器上测出相同的水深</a><a href="tutorials-e55569ed2686.html" ><span data-marker="buoyancy">6</span>松手后角色为什么会上浮又下沉</a><a href="tutorials-bea12a8a5d93.html" ><span data-marker="viewer">7</span>在 Unity 里单步检查冲刺与水花</a></details><details ><summary>04 两端复算与纠错</summary><a href="tutorials-caf087b0fcbe.html" ><span data-marker="input-gate">8</span>第三步先到了，能不能越过第二步</a><a href="tutorials-b8cbc4740403.html" ><span data-marker="late-dodge">9</span>一次迟到的闪避如何撤销命中</a><a href="tutorials-bdae735fd81a.html" ><span data-marker="proof">10</span>两千步都跑完了，怎样证明双方一致</a></details>
+    <a class="project-link" href="tutorials-a48f0d7a2d01.html#%E9%85%8D%E5%A5%97%E5%B7%A5%E7%A8%8B"><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg> 配套工程</a></div></aside>
+<div class="paper"><div class="crumb"><a href="index.html">首页</a> / <a href="tutorials.html">教程区</a> / Unity</div>
+<h1>一毫米的逆流怎么让攻击落空</h1><div class="metadata"><time>更新于 2026-12-30</time><button class="chip" data-filter="网络">网络</button><button class="chip" data-filter="架构">架构</button></div>
+
+<details class="mobile-index"><summary>系列目录与本页章节</summary><div class="tree"><div class="book-tree"><a href="tutorials-a48f0d7a2d01.html" >帧同步物理与水体 · 复算一场浅水据点争夺</a><div class="course-meter"><progress max="10" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 10 章 · 0%</span></div><details open><summary>01 让角色跳起来</summary><a href="tutorials-7f7d023daf87.html" aria-current="page"><span data-marker="first-dash">1</span>一毫米的逆流怎么让攻击落空</a><a href="tutorials-2c18ad55382e.html" ><span data-marker="integrate">2</span>起跳二十步，为什么只升高七百六十毫米</a></details><details ><summary>02 墙与命中</summary><a href="tutorials-35aee4a213c3.html" ><span data-marker="sweep-walls">3</span>一步跨过两堵墙，该停在哪里</a><a href="tutorials-bfc54e96206a.html" ><span data-marker="trade">4</span>两人同时冲刺，谁先扣血</a></details><details ><summary>03 可以复算的浅水</summary><a href="tutorials-301e24cd8f4b.html" ><span data-marker="surface">5</span>同一片浪，怎样在两台机器上测出相同的水深</a><a href="tutorials-e55569ed2686.html" ><span data-marker="buoyancy">6</span>松手后角色为什么会上浮又下沉</a><a href="tutorials-bea12a8a5d93.html" ><span data-marker="viewer">7</span>在 Unity 里单步检查冲刺与水花</a></details><details ><summary>04 两端复算与纠错</summary><a href="tutorials-caf087b0fcbe.html" ><span data-marker="input-gate">8</span>第三步先到了，能不能越过第二步</a><a href="tutorials-b8cbc4740403.html" ><span data-marker="late-dodge">9</span>一次迟到的闪避如何撤销命中</a><a href="tutorials-bdae735fd81a.html" ><span data-marker="proof">10</span>两千步都跑完了，怎样证明双方一致</a></details>
+    <a class="project-link" href="tutorials-a48f0d7a2d01.html#%E9%85%8D%E5%A5%97%E5%B7%A5%E7%A8%8B"><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg> 配套工程</a></div></div><a class="level2" href="#%E5%85%88%E5%9C%A8%E7%BA%B8%E4%B8%8A%E9%87%8D%E6%94%BE%E8%BF%99%E4%B8%89%E6%AD%A5">先在纸上重放这三步</a><a class="level2" href="#%E4%B8%80%E7%9B%B4%E6%8C%89%E4%BD%8F%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%AA%E5%86%B2%E4%BA%86%E4%B8%80%E6%AC%A1">一直按住，为什么只冲了一次</a><a class="level2" href="#%E5%8F%AA%E6%8D%A2%E6%B0%B4%E6%B5%81">只换水流</a></details>
+<div class="lesson-info">第 1 章　/　共 10 章　·　<a href="tutorials-a48f0d7a2d01.html">帧同步物理与水体 · 复算一场浅水据点争夺</a>
+    </div><article><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p><a href="tutorials-a48f0d7a2d01.html" class="internal internal-link alias" data-slug="tutorials-a48f0d7a2d01">课程总览</a>  ·  <a href="asset-3866cc1fc1e2.zip" class="internal internal-link alias" data-slug="asset-3866cc1fc1e2.zip" download="ArenaPhysics-1.0.zip">完整工程</a>  ·  <code>dotnet run -- step</code></p></div>
+<div class="el-p"><p>在同一个浅水据点里，两台机器都把 A 画在了 6.5 米处。下一步，A 向前冲，挥刀。第一台机器显示命中，另一台机器判定落空。要找出原因，先把「看起来位置一样」拆成可以打印的数。</p></div>
+<div class="el-p"><p>本章只需要会读 C# 结构体和 <code>if</code>。在新目录解压工程，终端切换到 <code>ArenaPhysics.csproj</code> 所在目录，运行 <code>dotnet run -- step</code>。首次运行若遇到 <code>NU1100</code>，先按<a href="tutorials-a48f0d7a2d01.html#%E9%A6%96%E6%AC%A1%E8%BF%90%E8%A1%8C%E6%89%BE%E4%B8%8D%E5%88%B0-netstandardlibraryref" class="internal internal-link alias" data-slug="tutorials-a48f0d7a2d01">总览中的恢复步骤</a>处理。暂时只看 <code>flow=0</code> 的前三行。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>flow=0 t=1 A=(6000,0) vy=0 hp=3 left=2 rem=0 B.hp=3 event=EnterA</span></span>
+<span data-line=""><span>flow=0 t=2 A=(6500,3) vy=150 hp=3 left=1 rem=0 B.hp=3 event=None</span></span>
+<span data-line=""><span>flow=0 t=3 A=(7000,8) vy=279 hp=3 left=0 rem=0 B.hp=2 event=HitB</span></span></code></pre></div></figure></div>
+<div class="el-h2"><h2 id="先在纸上重放这三步" data-heading="先在纸上重放这三步">先在纸上重放这三步</h2></div>
+<div class="el-p"><p><code>Shared/Arena.cs</code> 里有两名角色，身体是宽 300、高 400 毫米的矩形。用底边中点来记位置，向右是 X 正方向，向上是 Y 正方向，地面 Y 为 0。A 从 5000 朝右，B 从 9000 朝左，各有 3 点生命。脚下的水域从 6000 开始，正好到 8000 已经算上岸。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>干地           浅水，平均深 350 mm                干地</span></span>
+<span data-line=""><span>  A              ┌───────────┐                 B</span></span>
+<span data-line=""><span>  ▼              │           │                 ▼</span></span>
+<span data-line=""><span> 5000          6000   7000   8000              9000   X</span></span>
+<span data-line=""><span>  └── 第一步 ────►│─ 2 ─►│</span></span>
+<span data-line=""><span>                  6500 ─►7000    第三步收招</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>按一次冲刺会锁定朝向，执行三步。每一步用<strong>步初</strong>的浸水情况决定水平距离，干地走 1000 mm，脚在水里走 500 mm。第三步结束时才检查目标，两人横向相距最多 2000 mm、竖直投影有重叠且中间无遮挡才能命中。</p></div>
+<div class="el-p"><p>第一步从干地出发，落到 6000，产生 <code>EnterA</code>。第二步起点已经在水里，只走 500。第三步到达 7000，正好与 B 相距 2000，产生 <code>HitB</code>。先把日志中的高度 0、3、8 圈出来。后面会亲手推导这三个数。</p></div>
+<div class="el-p"><p>如果你做过上一套教程，横向轨迹仍是熟悉的三步冲刺。这次用同一个世界计算纵向运动和双方攻击，水流还会带动静止在水里的角色。</p></div>
+<div class="el-h2"><h2 id="一直按住为什么只冲了一次" data-heading="一直按住，为什么只冲了一次">一直按住，为什么只冲了一次</h2></div>
+<div class="el-p"><p>打开练习副本中的 <code>Program.cs</code>，找到 <code>Step()</code> 方法。原有的 <code>foreach</code> 分别测试了静水和逆流。现在单独做一次实验，看看连续四步按住冲刺键会发生什么。</p></div>
+<div class="el-p"><p>把下面的代码放在原 <code>foreach</code> 的结束大括号之后、<code>Step()</code> 的结束大括号之前。原循环已经用过变量名 <code>w</code>，这里用 <code>testWorld</code> 从开局重新开始。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>csharp</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="csharp" data-theme="github-light github-dark"><code data-language="csharp" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">var</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> testWorld</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> World</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">Start</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">();</span></span>
+<span data-line=""> </span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">for</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation"> (</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">int</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> t</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#005cc5;--shiki-dark:#79b8ff;" data-token-type="value"> 1</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> t </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">&lt;=</span><span style="--shiki-light:#005cc5;--shiki-dark:#79b8ff;" data-token-type="value"> 4</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> t</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">++</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">)</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">{</span></span>
+<span data-line=""><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">    Signal</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> events</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> testWorld</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">Step</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">(</span></span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">        new</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function"> Pair</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">(</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">Key</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">Dash</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">,</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> Key</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">None</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">),</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">        Rules</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">Flat</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">);</span></span>
+<span data-line=""> </span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">    Console</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">WriteLine</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">(</span></span>
+<span data-line=""><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="string">        $"t=</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="punctuation">{</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">t</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="punctuation">}</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="string"> x=</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="punctuation">{</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">testWorld</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">A</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">X</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="punctuation">}</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="string"> "</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> +</span></span>
+<span data-line=""><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="string">        $"left=</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="punctuation">{</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">testWorld</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">A</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">DashLeft</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="punctuation">}</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="string"> "</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> +</span></span>
+<span data-line=""><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="string">        $"B.hp=</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="punctuation">{</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">testWorld</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">B</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">Hp</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="punctuation">}</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="string"> event=</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="punctuation">{</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">events</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="punctuation">}</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="string">"</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">);</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">}</span></span></code></pre></div></figure></div>
+<div class="el-p"><p><code>Pair</code> 把双方在同一个逻辑步的输入放在一起，<code>Key.None</code> 表示 B 没有操作。运行 <code>dotnet run -- step</code>，观察最后四行。</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>步数</th><th style="text-align:right;">A 的位置（mm）</th><th style="text-align:right;">剩余冲刺步数</th><th style="text-align:right;">B 的生命</th><th>事件</th></tr></thead><tbody><tr><td>1</td><td style="text-align:right;">6000</td><td style="text-align:right;">2</td><td style="text-align:right;">3</td><td>EnterA</td></tr><tr><td>2</td><td style="text-align:right;">6500</td><td style="text-align:right;">1</td><td style="text-align:right;">3</td><td>None</td></tr><tr><td>3</td><td style="text-align:right;">7000</td><td style="text-align:right;">0</td><td style="text-align:right;">2</td><td>HitB</td></tr><tr><td>4</td><td style="text-align:right;">7000</td><td style="text-align:right;">0</td><td style="text-align:right;">2</td><td>None</td></tr></tbody></table></div></div>
+<div class="el-p"><p>注意第四步。冲刺已经结束，按键仍然按住，角色却没有再次冲刺。原因藏在 <code>Body.Move</code> 中。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>csharp</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="csharp" data-theme="github-light github-dark"><code data-language="csharp" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">Key</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> pressed</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> input </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">&amp;</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> ~</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">Last</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">Last </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> input</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>第一行只留下上一步没有按住、这一步刚按下的按键。第二行把当前输入记进 <code>Last</code>。冲刺剩余步数 <code>DashLeft</code> 在启动时设成 3，每次移动结束减一，只有减到 0 那次才带出攻击意图。按住不松，下一步也没有新的按下动作。</p></div>
+<div class="el-p"><p>原 <code>foreach</code> 在四步结束后还会验收 <code>Tick == 4</code>、位置、<code>DashLeft == 0</code> 和最后一次事件。可以在副本的 <code>Shared/Arena.cs</code> 里只把 <code>(pressed &amp; Key.Dash)</code> 改成 <code>(input &amp; Key.Dash)</code>。运行 <code>dotnet run -- step</code>，静水第三步仍到 7000，第四步却又冲到 7500，<code>left=2</code>，随即报 <code>held dash</code>。此时还没扣第二次血，单查生命值会漏掉错误。恢复 <code>pressed</code> 再运行，确认静水和逆流都跑到第四步，<code>left=0</code>，<code>event=None</code>。</p></div>
+<div class="el-p"><p>沿 <code>World.Step</code> 看一遍，两个角色先分别移动，再一起判定命中，最后返回这一帧的事件。调用者保存的是修改后的 <code>testWorld</code>。如果把它传入一个接收值拷贝的方法，方法内部移动完没有返回新值，外面仍会是起点。用断点同时查看调用前后的 <code>testWorld.Tick</code>，能先排除这类错误。</p></div>
+<div class="el-h2"><h2 id="只换水流" data-heading="只换水流">只换水流</h2></div>
+<div class="el-p"><p>先把竖直方向放在一边。下面借用基础课的一维冲刺演示，只比较静水与逆流下的前三步水平位置。选中逆流，停在第 2 步，再到第 3 步。打开丢失余数的对照，检查何时开始算错。</p></div>
+<div class="el-div"><div data-wiki-demo="shore-dash"></div></div>
+<div class="el-p"><p>这里 A 还没有跳起，双方竖直投影始终重叠。前两步横坐标一样，第 3 步保留余数为 6999，漏掉余数会得到 7000。演示中的“加墙”是另设的一维阻挡条件。完整工程还有身体宽度、地面、水深与竖直速度，请用本章命令验证。</p></div>
+<div class="el-p"><p><code>flow=-30</code> 的单位是毫米每秒。每秒 50 个逻辑步，所以步初在水里时，逆流每步抵消 0.6 mm。反过来想，若程序只保存整数毫米，0.6 去哪了？</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>步末</th><th>X</th><th>水流余数</th><th>离 B 的距离</th><th>B 生命</th></tr></thead><tbody><tr><td>1</td><td>6000</td><td>0</td><td>3000</td><td>3</td></tr><tr><td>2</td><td>6500</td><td>−30</td><td>2500</td><td>3</td></tr><tr><td>3</td><td>6999</td><td>−10</td><td>2001</td><td>3</td></tr><tr><td>4</td><td>6999</td><td>−40</td><td>2001</td><td>3</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>Body.Share</code> 把每秒变化量加上上一轮余数，除以 50 取本步整毫米，同时保存新的余数。第二步，−30 除以 50 得到 0，余 −30。第三步累积到 −60，得到 −1，余 −10。此时 A 从 6500 走了 499，离命中差了一毫米。</p></div>
+<div class="el-p"><p>C# 的整数商向零截断，非零余数与被除数同号，可以核对 <a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/arithmetic-operators" class="external external-link">Microsoft 的算术运算符说明</a>。<code>rem=-30</code> 表示尚有 −30/50 mm 没有结算。不同单位的余数不能混用，也不能在存档时只保留坐标。</p></div>
+<div class="el-p"><p><strong>动手复核。</strong> 在新加的四步循环里把 <code>Rules.Flat</code> 换成 <code>new Rules(false, 30)</code>，让水流改为顺流。第三步应到达 7001，距离 1999，仍命中一次。若意外在第一步就受到流速影响，检查水深采样用了移动前的位置还是移动后的位置。</p></div>
+<div class="el-p"><p>只保存了步末坐标的录像已经没法解释这次偏差。下一章我们给角色一次跳跃，看看速度和位置各自需要保留哪些小数。</p></div>
+<div class="el-p"><p><a href="tutorials-a48f0d7a2d01.html" class="internal internal-link alias" data-slug="tutorials-a48f0d7a2d01">返回总览</a>　·　<a href="tutorials-2c18ad55382e.html" class="internal internal-link alias" data-slug="tutorials-2c18ad55382e">下一篇 · 起跳二十步，为什么只升高七百六十毫米</a></p></div></div></article><div class="chips assets"><a class="chip" href="asset-3866cc1fc1e2.zip" download="ArenaPhysics-1.0.zip">↓ ArenaPhysics-1.0.zip</a></div><section class="chapter-end">
+    
+    <div class="book-actions"><button class="start" data-complete aria-pressed="false">标记本章已完成</button><div class="course-meter"><progress max="10" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 10 章 · 0%</span></div></div>
+    <div class="neighbors"><a href="tutorials-a48f0d7a2d01.html">← 课程总览</a>
+    <a href="tutorials-2c18ad55382e.html">下一章 · 起跳二十步，为什么只升高七百六十毫米 →</a></div></section><div class="mobile-refs"><h3>反向引用 · 2</h3><a  href="tutorials-a48f0d7a2d01.html">帧同步物理与水体 · 复算一场浅水据点争夺</a><a  href="tutorials-2c18ad55382e.html">帧同步物理与水体 · 复算一场浅水据点争夺 · 起跳二十步，为什么只升高七百六十毫米</a></div></div>
+<aside class="outline"><h3><svg aria-hidden="true" class="lucide lucide-list" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" /> </svg>本页目录</h3><a class="level2" href="#%E5%85%88%E5%9C%A8%E7%BA%B8%E4%B8%8A%E9%87%8D%E6%94%BE%E8%BF%99%E4%B8%89%E6%AD%A5">先在纸上重放这三步</a><a class="level2" href="#%E4%B8%80%E7%9B%B4%E6%8C%89%E4%BD%8F%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%AA%E5%86%B2%E4%BA%86%E4%B8%80%E6%AC%A1">一直按住，为什么只冲了一次</a><a class="level2" href="#%E5%8F%AA%E6%8D%A2%E6%B0%B4%E6%B5%81">只换水流</a><h3>反向引用 · 2</h3><a  href="tutorials-a48f0d7a2d01.html">帧同步物理与水体 · 复算一场浅水据点争夺</a><a  href="tutorials-2c18ad55382e.html">帧同步物理与水体 · 复算一场浅水据点争夺 · 起跳二十步，为什么只升高七百六十毫米</a></aside>
+</main>
+<footer><div class="wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a><span>580 篇知识条目　·　由 <a href="https://quartz.jzhao.xyz/">Quartz</a> 构建</span><a href="#top">回到顶部 ↑</a></div></footer>
+<dialog id="search" aria-label="搜索知识库"><div class="query"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg><input type="search" placeholder="搜索标题、正文、标签或 API" aria-label="关键词" autofocus><button aria-label="关闭搜索"><svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button></div><div id="results" aria-live="polite"></div></dialog>
+</body></html>

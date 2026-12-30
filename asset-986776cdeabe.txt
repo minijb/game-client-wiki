@@ -1,0 +1,71 @@
+"""Run the eight controlled cases twice. Requires openpyxl 3.1.5 and Luban 5.3.0."""
+from pathlib import Path
+from openpyxl import Workbook
+import tempfile, subprocess, sys, json, shutil, argparse
+BASE = Path(__file__).resolve().parent
+VALIDATE = BASE/"validate-game-config/scripts/validate_config.py"
+# name, flight, effects field, expected generator code, CLI result, first diagnostic
+CASES = [
+    ("valid",800,"201,0|305,300",0,0,""),
+    ("missing",800,"201,0|305,300",1,1,"MissingReference"),
+    ("duplicate",800,"201,0|305,300",1,1,"DuplicateKey"),
+    ("type",800,"201,0|305,x",1,1,"InvalidInteger"),
+    ("range",-1,"201,0|305,300",1,1,"Range"),
+    ("field",800,"201,0|305",1,1,"MissingField"),
+    ("order",800,"201,300|305,0",0,1,"DelayOrder"),
+    ("equal",800,"201,300|305,300",0,0,""),
+]
+
+def write_table(path, name, rows):
+    book = Workbook()
+    sheet = book.active
+    sheet.title = name
+    for row in rows:
+        sheet.append(row)
+    book.save(path/(name+".xlsx"))
+    book.close()
+
+def single(case, dll):
+    name, flight, steps, expected_luban, expected_code, kind = case
+    with tempfile.TemporaryDirectory(prefix="tables-") as folder:
+        project = Path(folder) / "GameConfig"
+        shutil.copytree(BASE/"fixture", project)
+        tables = project / "DataTables"
+        tables.mkdir()
+        fx = [["##var","id","kind","damage"],["",201,"Hit",100]]
+        if name != "missing": fx.append(["",305,"Burn",20])
+        if name == "duplicate": fx.append(["",201,"Burn",20])
+        write_table(tables,"Effect",fx)
+        write_table(tables,"Skill",[["##var","id","flight_ms","height_cm","effects"],
+                                     ["",1001,flight,180,steps]])
+        proc = subprocess.run([sys.executable,"-B","-X","utf8",str(VALIDATE),
+                               "--project",str(project),"--luban",str(dll)],
+                              capture_output=True, encoding="utf-8", timeout=80)
+        result = json.loads(proc.stdout)
+        print(name, result, file=sys.stderr)
+        actual = result["errors"][0]["error"] if result["errors"] else ""
+        state = "skipped" if expected_luban else ("failed" if expected_code else "passed")
+        if (result["lubanExit"],proc.returncode,actual,result["business"],result["status"]) != (
+            expected_luban,expected_code,kind,state,("rejected" if expected_code else "passed")):
+            raise RuntimeError(name + ": " + proc.stderr)
+        err = result["errors"][0] if actual else None
+        if name == "missing" and err != dict(error="MissingReference",table="TbSkill",id=1001,
+                    field="effects[1].effect_id",value=305,targetTable="TbEffect"):
+            raise RuntimeError("Wrong location")
+        if name == "order" and (err["field"],err["previous"],err["value"]) != ("effects[1].delay_ms",300,0):
+            raise RuntimeError("Wrong order")
+        return dict(case=name,exit=proc.returncode,**result)
+
+if __name__=="__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--luban",type=Path,required=True)
+    dll = ap.parse_args().luban.resolve(strict=True)
+    history = []
+    for run in (1,2):
+        results = [single(case,dll) for case in CASES]
+        for r in results:
+            print(json.dumps(dict(run=run,**r),ensure_ascii=False,sort_keys=True))
+        history.append(results)
+    if history[0]!=history[1]: raise RuntimeError("reports differ")
+    print("8/8 expected outcomes, identical across 2 rounds",file=sys.stderr)
+

@@ -1,0 +1,120 @@
+"""Plot native RGB readbacks and the positions of the two sampled pixels.
+Optional for reruns. Uses Pillow and Microsoft YaHei for Chinese labels.
+"""
+import os
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+PAPER, INK, MUTED = "#F3F5F6", "#10243A", "#41576C"
+TEAL, ORANGE, BORDER = "#006E68", "#A44D1D", "#CBD8DF"
+PICK = {"P": "#86FBE3", "Q": "#FFD38A"}
+
+
+@lru_cache(maxsize=24)
+def font(size, bold=False):
+    fonts = Path(os.environ["SystemRoot"]) / "Fonts"
+    face = "msyhbd.ttc" if bold else "msyh.ttc"
+    return ImageFont.truetype(str(fonts / face), size)
+
+
+def label(draw, x, y, text, size, color=INK, bold=False, anchor="lm"):
+    draw.text((x, y), text, fill=color, font=font(size, bold), anchor=anchor)
+
+
+def base(title, subtitle, height, number):
+    page = Image.new("RGB", (1424, height), PAPER)
+    d = ImageDraw.Draw(page)
+    d.rectangle((48, 43, 58, 90), fill=TEAL)
+    label(d, 80, 64, title, 39, bold=True)
+    label(d, 1374, 65, f"OPENGL    /    {number:02}", 23, TEAL, True, "rm")
+    label(d, 49, 124, subtitle, 24, MUTED)
+    return page, d
+
+
+def frame(page, d, x, y, data, rows, w, h, points):
+    # OpenGL row 0 is at the bottom. Display one screen pixel per readback pixel.
+    page.paste(Image.frombytes("RGB", (w, h), data, "raw", "RGB", 0, -1), (x, y))
+    for row in rows[-2:]:
+        point = row[2]
+        if point not in points:
+            continue
+        px, py = x + row[3], y + h - 1 - row[4]
+        color = PICK[point]
+        d.line((px, py - 54, px, py - 12), fill=color, width=2)
+        d.ellipse((px - 11, py - 11, px + 11, py + 11), outline=color, width=3)
+        d.ellipse((px - 21, py - 92, px + 21, py - 50), fill=color)
+        label(d, px, py - 72, point, 24, INK, True, "mm")
+
+
+def probes(folder, cases, images, w, h):
+    page, d = base("沿两条视线看同一帧", "左图是 A 组的颜色读回。右图按窗口深度排列每个观察点覆盖的表面，数值越小越近。", 644, 1)
+    d.rounded_rectangle((32, 167, 703, 613), radius=18, fill="white", outline=BORDER)
+    d.rounded_rectangle((721, 167, 1391, 613), radius=18, fill="white", outline=BORDER)
+    frame(page, d, 48, 183, images["A"], cases["A"], w, h, "PQ")
+    for x, name, color in [(78, "不透明墙", "#505050"), (281, "半透明火花", "#B82224"),
+                           (492, "半透明护盾", "#283CAF")]:
+        d.rounded_rectangle((x, 565, x + 21, 586), radius=5, fill=color)
+        label(d, x + 32, 575, name, 22, MUTED)
+    for marker, y, message, objects in [
+        ("P", 300, "两层都能贡献颜色，深度保持 1",
+         [(0.25, "护盾", "#2638B5"), (0.625, "火花", "#B61F35")]),
+        ("Q", 517, "墙先写入 0.5，后方火花未通过测试",
+         [(0.5, "墙", "#525D6B"), (0.625, "火花", "#B61F35")]),
+    ]:
+        d.ellipse((750, y - 102, 792, y - 60), fill=PICK[marker])
+        label(d, 771, y - 82, marker, 24, INK, True, "mm")
+        label(d, 812, y - 80, message, 24, INK, True)
+        d.line((813, y, 1326, y), fill="#9EB0BE", width=3)
+        d.polygon([(1328, y), (1315, y - 7), (1315, y + 7)], fill="#9EB0BE")
+        label(d, 771, y, "近", 21, MUTED, anchor="mm")
+        label(d, 1351, y, "远", 21, MUTED, anchor="mm")
+        for z, name, color in objects:
+            px = 813 + round(513 * z)
+            d.ellipse((px - 9, y - 9, px + 9, y + 9), fill=color)
+            shift = (-12 if name == "墙" else 12) if marker == "Q" else 0
+            label(d, px + shift, y - 32, name, 21, color, True, "mm")
+            label(d, px + shift, y + 34, str(z), 21, color, True, "mm")
+    d.line((751, 389, 1360, 389), fill=BORDER, width=2)
+    page.save(folder / "probes.png")
+
+
+def grid(folder, cases, images, w, h, number, title, subtitle, cards, output):
+    page, d = base(title, subtitle, 708 if len(cards) == 2 else 1228, number)
+    for i, (case, point, name, accent) in enumerate(cards):
+        x, y = 48 + 688 * (i % 2), 168 + 520 * (i // 2)
+        row = cases[case][-2 if point == "P" else -1]
+        d.rounded_rectangle((x - 16, y, x + w + 15, y + 500), radius=18,
+                            fill="white", outline=BORDER)
+        d.rounded_rectangle((x, y + 14, x + 43, y + 56), radius=10, fill=accent)
+        label(d, x + 22, y + 34, case, 25, "white", True, "mm")
+        label(d, x + 61, y + 34, name, 25, INK, True)
+        frame(page, d, x, y + 70, images[case], cases[case], w, h, point)
+        d.rounded_rectangle((x + 3, y + 452, x + 34, y + 482), radius=6,
+                            fill=tuple(row[9:12]), outline=BORDER)
+        label(d, x + 51, y + 465, f"{point} 点 RGB   {tuple(row[9:12])}", 23, MUTED, True)
+        label(d, x + w - 5, y + 465, f"深度   {row[-1]:g}", 23, INK, True, "rm")
+    page.save(folder / output)
+
+
+def make_figures(folder, cases, images, w, h):
+    if (w, h) != (640, 360):
+        raise ValueError("The report layout uses 640 x 360 native panels")
+    probes(folder, cases, images, w, h)
+    grid(folder, cases, images, w, h, 2, "绘制顺序与深度写入要分开比较",
+         "横向只改透明层的深度写入，纵向只改先后顺序。看 P 点的颜色，再对照下方读回的深度。",
+         [("A", "P", "先火花，后护盾  ·  不写深度", TEAL),
+          ("D", "P", "先火花，后护盾  ·  写入深度", ORANGE),
+          ("B", "P", "先护盾，后火花  ·  不写深度", TEAL),
+          ("C", "P", "先护盾，后火花  ·  写入深度", ORANGE)], "order.png")
+    grid(folder, cases, images, w, h, 3, "给两张相同的画面再画一个标记",
+         "在 A 和 D 的绘制结束后，追加同一块深度为 0.375 的绿色矩形。两边继续使用各自的深度缓冲。",
+         [("L", "P", "接在 A 之后  ·  通过深度测试", TEAL),
+          ("M", "P", "接在 D 之后  ·  未通过深度测试", ORANGE)], "late.png")
+    grid(folder, cases, images, w, h, 4, "穿过墙壁，还是被旧深度挡住",
+         "上排比较这一帧的深度测试。下排保持同一缓冲，移走上一帧的护盾后，只改变清除时的深度写掩码。",
+         [("A", "Q", "开启测试  ·  墙挡住火花", TEAL),
+          ("E", "Q", "关闭测试  ·  墙上出现红色", ORANGE),
+          ("J", "P", "清除时禁止写入  ·  火花被截断", ORANGE),
+          ("K", "P", "清除前恢复写入  ·  火花完整", TEAL)], "states.png")

@@ -1,0 +1,17 @@
+case,policy,slots,requiredReady,interactive,allResources,peakSetupPerFrame
+independent,B,3,1250,1250,1250,0
+independent,C,3,950,950,950,0
+first_round,A,1,3760,3772,3760,12
+first_round,B,2,2160,2172,2160,12
+first_round,C,2,1840,1852,1840,12
+first_round,D0,2,1280,1292,2160,12
+first_round,D,2,1280,1316,2160,4
+sweep,D,1,1760,1796,3280,4
+sweep,D,3,960,996,2000,4
+sweep,D,4,880,916,1840,4
+sweep,D,5,880,916,1680,4
+inversion,B,2,400,400,1400,0
+inversion,C,2,1300,1300,1300,0
+inversion,D,2,400,400,1400,0
+dependency,B,2,900,900,900,0
+dependency,C,2,900,900,900,0

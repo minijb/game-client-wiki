@@ -1,0 +1,112 @@
+"""Offscreen, single-buffer WGL surface in a Windows memory DC. No desktop window."""
+import ctypes as ct
+from contextlib import contextmanager
+
+gdi = ct.WinDLL("gdi32", use_last_error=True)
+gl = ct.WinDLL("opengl32", use_last_error=True)
+I, U, B, P = ct.c_int, ct.c_uint, ct.c_ubyte, ct.c_void_p
+F, D = ct.c_float, ct.c_double
+
+
+def bind(lib, name, result, *args):
+    func = getattr(lib, name)
+    func.restype = result
+    func.argtypes = args
+    return func
+
+
+def require(value, operation):
+    if not value:
+        raise OSError(f"{operation} failed (Win32 error {ct.get_last_error()})")
+    return value
+
+
+class BitmapHeader(ct.Structure):
+    _fields_ = [
+        ("size", U), ("width", I), ("height", I), ("planes", ct.c_ushort),
+        ("bpp", ct.c_ushort), ("compression", U), ("image_size", U),
+        ("xppm", I), ("yppm", I), ("used", U), ("important", U),
+    ]
+
+
+class PixelFormat(ct.Structure):
+    _fields_ = [
+        ("size", ct.c_ushort), ("version", ct.c_ushort), ("flags", U),
+        ("pixel_type", B), ("color", B), ("red", B), ("r_shift", B),
+        ("green", B), ("g_shift", B), ("blue", B), ("b_shift", B),
+        ("alpha", B), ("a_shift", B), ("accum", B * 5),
+        ("depth", B), ("stencil", B), ("aux", B), ("layer", B), ("reserved", B),
+        ("layer_mask", U), ("visible_mask", U), ("damage_mask", U),
+    ]
+
+
+create_dc = bind(gdi, "CreateCompatibleDC", P, P)
+create_dib = bind(gdi, "CreateDIBSection", P, P, P, U, P, P, U)
+select = bind(gdi, "SelectObject", P, P, P)
+delete_dc = bind(gdi, "DeleteDC", I, P)
+delete_object = bind(gdi, "DeleteObject", I, P)
+choose = bind(gdi, "ChoosePixelFormat", I, P, P)
+describe = bind(gdi, "DescribePixelFormat", I, P, I, U, P)
+set_format = bind(gdi, "SetPixelFormat", I, P, I, P)
+create_rc = bind(gl, "wglCreateContext", P, P)
+make_current = bind(gl, "wglMakeCurrent", I, P, P)
+delete_rc = bind(gl, "wglDeleteContext", I, P)
+get_string = bind(gl, "glGetString", ct.c_char_p, U)
+get_error = bind(gl, "glGetError", U)
+get_int = bind(gl, "glGetIntegerv", None, U, P)
+
+
+def integer(key):
+    value = I()
+    get_int(key, ct.byref(value))
+    return value.value
+
+
+def check(label):
+    code = get_error()
+    if code:
+        raise RuntimeError(f"{label}: OpenGL error 0x{code:04x}")
+
+
+@contextmanager
+def surface(width, height):
+    if ct.sizeof(PixelFormat) != 40 or ct.sizeof(BitmapHeader) != 40:
+        raise RuntimeError("Unexpected Win32 structure size")
+    dc = require(create_dc(None), "CreateCompatibleDC")
+    bitmap = old = rc = None
+    try:
+        header = BitmapHeader(ct.sizeof(BitmapHeader), width, height, 1, 32)
+        storage = P()
+        bitmap = require(create_dib(dc, ct.byref(header), 0, ct.byref(storage), None, 0),
+                         "CreateDIBSection")
+        old = require(select(dc, bitmap), "SelectObject")
+        fmt = PixelFormat()
+        fmt.size, fmt.version = ct.sizeof(fmt), 1
+        fmt.flags = 0x08 | 0x20  # PFD_DRAW_TO_BITMAP | PFD_SUPPORT_OPENGL
+        fmt.color, fmt.depth = 32, 24
+        index = require(choose(dc, ct.byref(fmt)), "ChoosePixelFormat")
+        actual = PixelFormat()
+        require(describe(dc, index, fmt.size, ct.byref(actual)), "DescribePixelFormat")
+        if actual.flags & fmt.flags != fmt.flags or actual.flags & 1 or actual.pixel_type != 0:
+            raise RuntimeError("Expected a single-buffer RGBA bitmap")
+        require(set_format(dc, index, ct.byref(actual)), "SetPixelFormat")
+        rc = require(create_rc(dc), "wglCreateContext")
+        require(make_current(dc, rc), "wglMakeCurrent")
+        info = {name: get_string(key).decode("ascii", "replace") for name, key in
+                [("vendor", 0x1F00), ("renderer", 0x1F01), ("version", 0x1F02)]}
+        info.update(rgb_bits=[integer(k) for k in (0x0D52, 0x0D53, 0x0D54)],
+                    alpha_bits=integer(0x0D55), depth_bits=integer(0x0D56),
+                    width=width, height=height)
+        check("surface")
+        if min(info["rgb_bits"]) < 8 or info["depth_bits"] < 16:
+            raise RuntimeError(f"Need RGB8 and at least 16 depth bits, found {info}")
+        yield info
+    finally:
+        if rc:
+            make_current(None, None)
+            delete_rc(rc)
+        if old:
+            select(dc, old)
+        if bitmap:
+            delete_object(bitmap)
+        delete_dc(dc)

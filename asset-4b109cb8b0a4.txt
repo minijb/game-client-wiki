@@ -1,0 +1,91 @@
+"""Additional fixed inputs for the same local four-file Luban example."""
+from pathlib import Path
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+
+from replay import BASE, VALIDATE, write_table
+
+
+# name, effects in E2, optional extra effect, height, expected CLI code and diagnostic.
+CASES = [
+    ("third_missing", "201,0|305,300|777,450", None, 180, 1, "MissingReference"),
+    ("third_restored", "201,0|305,300|777,450", "Hit", 180, 0, None),
+    ("empty_effects", None, None, 180, 1, "EmptyEffects"),
+    ("third_order", "201,0|305,300|201,100", None, 180, 1, "DelayOrder"),
+    ("third_equal", "201,0|305,300|201,300", None, 180, 0, None),
+    ("delay_limit", "201,0|305,5000", None, 180, 0, None),
+    ("delay_over", "201,0|305,5001", None, 180, 1, "Range"),
+    ("height_over", "201,0|305,300", None, 501, 1, "Range"),
+    ("unknown_format", "201,0|305,300", "NotAnEffectKind", 180, 2, "GeneratorFailure"),
+]
+
+
+def run_case(case, dll):
+    name, steps, extra_kind, height, _, _ = case
+    with tempfile.TemporaryDirectory(prefix="sop-input-") as folder:
+        project = Path(folder) / "GameConfig"
+        shutil.copytree(BASE / "fixture", project)
+        tables = project / "DataTables"
+        tables.mkdir()
+        fx = [["##var", "id", "kind", "damage"], ["", 201, "Hit", 100], ["", 305, "Burn", 20]]
+        if extra_kind is not None:
+            fx.append(["", 777, extra_kind, 10])
+        write_table(tables, "Effect", fx)
+        write_table(tables, "Skill", [["##var", "id", "flight_ms", "height_cm", "effects"],
+                                      ["", 2001, 800, height, steps]])
+        proc = subprocess.run(
+            [sys.executable, "-B", "-X", "utf8", str(VALIDATE),
+             "--project", str(project), "--luban", str(dll)],
+            capture_output=True, encoding="utf-8", timeout=80)
+        result = json.loads(proc.stdout)
+    return dict(case=name, exit=proc.returncode, **result)
+
+def verify(case, row):
+    name, _, _, height, code, kind = case
+    business = kind in ("DelayOrder", "EmptyEffects")
+    expected = (
+        code, ("passed", "rejected", "blocked")[code],
+        "done" if not code else ("business" if business else "luban"),
+        0 if not code or business else 1,
+        "passed" if not code else ("failed" if business else "skipped"),
+    )
+    actual = tuple(row[k] for k in ("exit", "status", "stage", "lubanExit", "business"))
+    if expected != actual:
+        raise RuntimeError(f"{name}: expected {expected}, got {row}")
+
+    errors = []
+    if kind == "GeneratorFailure":
+        errors = [dict(error=kind)]
+    elif kind:
+        detail = {
+            "third_missing": dict(field="effects[2].effect_id", targetTable="TbEffect", value=777),
+            "third_order": dict(field="effects[2].delay_ms", previous=300, value=100),
+            "empty_effects": dict(field="effects"),
+            "delay_over": dict(field="effects[1].delay_ms", value=5001),
+            "height_over": dict(field="height_cm", value=height),
+        }[name]
+        errors = [dict(table="TbSkill", id=2001, error=kind, **detail)]
+    if row["errors"] != errors:
+        raise RuntimeError(f"{name}: expected {errors}, got {row['errors']}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--luban", type=Path, required=True)
+    dll = parser.parse_args().luban.resolve(strict=True)
+    previous = None
+    for iteration in (1, 2):
+        rows = []
+        for case in CASES:
+            result = run_case(case, dll)
+            verify(case, result)
+            rows.append(result)
+            print(json.dumps(dict(run=iteration, **result), ensure_ascii=False, sort_keys=True))
+        if previous is not None and rows != previous:
+            raise RuntimeError("Different reports across rounds")
+        previous = rows
+    print(f"{len(CASES)} variations verified twice", file=sys.stderr)

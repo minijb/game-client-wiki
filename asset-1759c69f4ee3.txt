@@ -1,0 +1,15 @@
+﻿Keep gap=30 idle=500 drop=0 nextCreate=0 trim=0..0
+Fixed gap=30 idle=40 drop=460 nextCreate=460 trim=0..0
+Delay gap=30 idle=500 drop=0 nextCreate=0 trim=0..0
+Keep gap=180 idle=500 drop=0 nextCreate=0 trim=0..0
+Fixed gap=180 idle=40 drop=460 nextCreate=460 trim=0..0
+Delay gap=180 idle=40 drop=460 nextCreate=460 trim=61..152
+init all=0 active=0 idle=0 created=0 returnCalls=0 destroyCalls=0
+borrow all=100 active=100 idle=0 created=100 returnCalls=0 destroyCalls=0
+return all=20 active=0 idle=20 created=100 returnCalls=100 destroyCalls=80
+clear all=0 active=0 idle=0 created=100 returnCalls=100 destroyCalls=100
+late all=0 active=-1 idle=1 created=101 returnCalls=101 destroyCalls=100
+sequential made=1 idle=1
+holdAll totalMade=100 idle=100
+duplicateRejected=True staleAccepted=True
+cleared list count=0 capacity=128

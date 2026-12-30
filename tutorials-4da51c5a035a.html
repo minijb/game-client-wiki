@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>浮标每帧走一厘米，为什么先停再跳 · 客户端手记</title><meta name="description" content="课程总览 · 工程包 · dotnet run -c Release -- stairs">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css?v=9b4a128e0979">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('wiki-theme')||'light'}catch{}</script>
+<script defer src="site.js?v=9b4a128e0979"></script></head>
+<body id="top" data-version="9b4a128e0979"><header><div class="bar wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a>
+<nav aria-label="主导航" id="nav"><a href="index.html" >首页</a><a href="quick.html" >速查区</a><a href="labs.html" >实验区</a><a href="docs.html" >文档区</a><a href="tutorials.html" aria-current="page">教程区</a><a href="interview.html" >面试宝典</a></nav>
+<div class="controls"><button data-search aria-label="搜索知识库"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg></button>
+<button id="theme" aria-label="切换明暗主题"><svg aria-hidden="true" class="lucide lucide-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /> </svg><svg aria-hidden="true" class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg></button>
+<a aria-label="GitHub 仓库" href="https://github.com/minijb/game-client-wiki"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1a11.3 11.3 0 0 0-3.56 22c.57.1.77-.25.77-.55v-2.14c-3.16.69-3.83-1.34-3.83-1.34-.52-1.32-1.26-1.67-1.26-1.67-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.74 2.66 1.24 3.31.94.1-.74.4-1.24.73-1.53-2.52-.29-5.18-1.27-5.18-5.62 0-1.24.45-2.26 1.18-3.05-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.12 1.16a10.7 10.7 0 0 1 5.68 0c2.17-1.47 3.12-1.16 3.12-1.16.62 1.57.23 2.73.12 3.02.73.79 1.17 1.81 1.17 3.05 0 4.36-2.66 5.32-5.2 5.6.41.36.77 1.04.77 2.1v3.18c0 .31.21.66.78.55A11.3 11.3 0 0 0 12 1Z"/></svg></a>
+<button id="menu" aria-label="展开导航" aria-controls="nav" aria-expanded="false"><svg aria-hidden="true" class="lucide lucide-menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /> </svg></button></div></div></header>
+<main class="reader" data-course="far-origin" data-chapters="far-origin-stairs far-origin-follow far-origin-split far-origin-rig far-origin-shift far-origin-cells far-origin-trail" data-lesson="far-origin-stairs">
+<aside class="tree"><h3><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg>系列目录</h3><div class="book-tree"><a href="tutorials-6b6651c224e2.html" >走到百万米外镜头为什么发抖</a><div class="course-meter"><progress max="7" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 7 章 · 0%</span></div><details open><summary>01 量出镜头里的误差</summary><a href="tutorials-4da51c5a035a.html" aria-current="page"><span data-marker="far-origin-stairs">1</span>浮标每帧走一厘米，为什么先停再跳</a><a href="tutorials-ffe9b5580709.html" ><span data-marker="far-origin-follow">2</span>追拍时怎样保住两厘米的间距</a><a href="tutorials-97b156bdd036.html" ><span data-marker="far-origin-split">3</span>接口只收 float，怎样传远处的坐标</a></details><details ><summary>02 让甲板和海图各用一套坐标</summary><a href="tutorials-e7c84ecdca2c.html" ><span data-marker="far-origin-rig">4</span>甲板转向后，灯的位置该从哪里算</a><a href="tutorials-cb4b6c169c75.html" ><span data-marker="far-origin-shift">5</span>船越开越远，什么时候该挪动原点</a></details><details ><summary>03 驶过区界并重放航迹</summary><a href="tutorials-5db535726d20.html" ><span data-marker="far-origin-cells">6</span>驶过零号界标，怎样保留越界的余量</a><a href="tutorials-fc8bb23e9c93.html" ><span data-marker="far-origin-trail">7</span>切换原点的那一帧，怎样避免拖尾穿屏</a></details>
+    <a class="project-link" href="tutorials-6b6651c224e2.html#%E9%85%8D%E5%A5%97%E5%B7%A5%E7%A8%8B"><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg> 配套工程</a></div></aside>
+<div class="paper"><div class="crumb"><a href="index.html">首页</a> / <a href="tutorials.html">教程区</a> / CSharp</div>
+<h1>浮标每帧走一厘米，为什么先停再跳</h1><div class="metadata"><time>更新于 2026-12-30</time><button class="chip" data-filter="世界管理">世界管理</button><button class="chip" data-filter="摄像机">摄像机</button></div>
+
+<details class="mobile-index"><summary>系列目录与本页章节</summary><div class="tree"><div class="book-tree"><a href="tutorials-6b6651c224e2.html" >走到百万米外镜头为什么发抖</a><div class="course-meter"><progress max="7" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 7 章 · 0%</span></div><details open><summary>01 量出镜头里的误差</summary><a href="tutorials-4da51c5a035a.html" aria-current="page"><span data-marker="far-origin-stairs">1</span>浮标每帧走一厘米，为什么先停再跳</a><a href="tutorials-ffe9b5580709.html" ><span data-marker="far-origin-follow">2</span>追拍时怎样保住两厘米的间距</a><a href="tutorials-97b156bdd036.html" ><span data-marker="far-origin-split">3</span>接口只收 float，怎样传远处的坐标</a></details><details ><summary>02 让甲板和海图各用一套坐标</summary><a href="tutorials-e7c84ecdca2c.html" ><span data-marker="far-origin-rig">4</span>甲板转向后，灯的位置该从哪里算</a><a href="tutorials-cb4b6c169c75.html" ><span data-marker="far-origin-shift">5</span>船越开越远，什么时候该挪动原点</a></details><details ><summary>03 驶过区界并重放航迹</summary><a href="tutorials-5db535726d20.html" ><span data-marker="far-origin-cells">6</span>驶过零号界标，怎样保留越界的余量</a><a href="tutorials-fc8bb23e9c93.html" ><span data-marker="far-origin-trail">7</span>切换原点的那一帧，怎样避免拖尾穿屏</a></details>
+    <a class="project-link" href="tutorials-6b6651c224e2.html#%E9%85%8D%E5%A5%97%E5%B7%A5%E7%A8%8B"><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg> 配套工程</a></div></div><a class="level2" href="#%E5%81%9C%E5%9C%A8%E7%AC%AC-3-%E6%AD%A5%E5%86%8D%E5%90%91%E5%89%8D%E4%B8%80%E6%AD%A5">停在第 3 步，再向前一步</a><a class="level2" href="#%E7%94%A8%E7%9B%B8%E9%82%BB%E6%95%B0%E9%A2%84%E6%B5%8B%E4%B8%8B%E4%B8%80%E6%AC%A1%E8%B7%B3%E5%8A%A8">用相邻数预测下一次跳动</a><a class="level2" href="#%E5%9C%A8%E5%BE%AA%E7%8E%AF%E9%87%8C%E6%89%BE%E5%87%BA%E7%AC%AC%E4%B8%80%E6%AC%A1%E5%86%99%E5%9D%8F%E7%9A%84%E4%BD%8D%E7%BD%AE">在循环里找出第一次写坏的位置</a><a class="level2" href="#%E5%8F%AA%E6%94%B9%E5%8F%98%E7%A6%BB%E5%8E%9F%E7%82%B9%E7%9A%84%E8%B7%9D%E7%A6%BB">只改变离原点的距离</a></details>
+<div class="lesson-info">第 1 章　/　共 7 章　·　<a href="tutorials-6b6651c224e2.html">走到百万米外镜头为什么发抖</a>
+    </div><article><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p><a href="tutorials-6b6651c224e2.html" class="internal internal-link alias" data-slug="tutorials-6b6651c224e2">课程总览</a> · <a href="asset-60582b19fe87.zip" class="internal internal-link alias" data-slug="asset-60582b19fe87.zip" download="FarOrigin-1.0.zip">工程包</a> · <code>dotnet run -c Release -- stairs</code></p></div>
+<div class="el-p"><p>浮标从镜头中心出发，每帧向右走 1 厘米。在港内一帧正好走 1 像素。把同一段航迹和镜头一起平移一百万米，速度、显示比例、帧数都不变。现在第 3 帧能看到浮标离中心 3 像素吗？先把这两个位置分开记下来，一个是海图上算出的 X，一个是交给显示层的 X。</p></div>
+<div class="el-h2"><h2 id="停在第-3-步再向前一步" data-heading="停在第 3 步，再向前一步">停在第 3 步，再向前一步</h2></div>
+<div class="el-p"><p>在 <a href="tutorials-6b6651c224e2.html#%E9%85%8D%E5%A5%97%E5%B7%A5%E7%A8%8B" class="internal internal-link alias" data-slug="tutorials-6b6651c224e2">配套工程</a> 的解压目录运行下面两条命令。<code>near</code> 把镜头起点 <code>B</code> 放在零，第二条把它放在 <code>1_000_000</code>。每组都从第 0 步独立开始。观察 <code>early_px</code> 第一次变化发生在哪一步。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>powershell</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="powershell" data-theme="github-light github-dark"><code data-language="powershell" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">dotnet run </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">-</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">c Release </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">--</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> stairs near</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">dotnet run </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">-</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">c Release </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">--</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> stairs</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>演示中先用百万米起点，停在第 3 步，按一次「下一步」。看提前转成单精度的位置从哪里跳到哪里，再勾选逐步累加的轨迹。这三条线的输入都来自同一段匀速运动。</p></div>
+<div class="el-div"><div data-wiki-demo="origin-step"></div></div>
+<div class="el-p"><p>关掉脚本也能复核。镜头固定在 <code>B</code>，浮标全局位置 <code>x = B + i × 0.01</code>。下表是百万米那次的横向<strong>屏幕偏移</strong>，单位为像素，每米 100 像素。按输出精度列值。</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>步 i</th><th style="text-align:right;">全局增量，米</th><th style="text-align:right;">分别转 <code>float</code> 再减</th><th style="text-align:right;">先减再转 <code>float</code></th><th style="text-align:right;">从 <code>B</code> 开始逐步加 <code>0.01f</code></th></tr></thead><tbody><tr><td>0</td><td style="text-align:right;">0</td><td style="text-align:right;">0</td><td style="text-align:right;">0</td><td style="text-align:right;">0</td></tr><tr><td>1</td><td style="text-align:right;">0.01</td><td style="text-align:right;">0</td><td style="text-align:right;">1</td><td style="text-align:right;">0</td></tr><tr><td>3</td><td style="text-align:right;">0.03</td><td style="text-align:right;">0</td><td style="text-align:right;">3</td><td style="text-align:right;">0</td></tr><tr><td>4</td><td style="text-align:right;">0.04</td><td style="text-align:right;">6.25</td><td style="text-align:right;">4</td><td style="text-align:right;">0</td></tr><tr><td>9</td><td style="text-align:right;">0.09</td><td style="text-align:right;">6.25</td><td style="text-align:right;">9</td><td style="text-align:right;">0</td></tr><tr><td>10</td><td style="text-align:right;">0.10</td><td style="text-align:right;">12.50</td><td style="text-align:right;">10</td><td style="text-align:right;">0</td></tr></tbody></table></div></div>
+<div class="el-p"><p>第 1 步就分岔了。全局 <code>double</code> 输入已经变大，<code>(float)x</code> 却依然等于 <code>1_000_000f</code>。直到第 4 步才跳格。最后一列甚至到第 10 步也没动。<strong>每帧重新算位置和把上帧结果写回，丢掉的信息不同。</strong></p></div>
+<div class="el-h2"><h2 id="用相邻数预测下一次跳动" data-heading="用相邻数预测下一次跳动">用相邻数预测下一次跳动</h2></div>
+<div class="el-p"><p><code>float</code> 的可表示范围远大于百万。这里缺的是把两个相邻位置分开的能力。<a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/floating-point-numeric-types" class="external external-link">C# 浮点类型说明</a>给出 <code>float</code> 对应 IEEE 754 的 binary32，<code>double</code> 对应 binary64。以正的正规数为例，binary32 用 1 位存符号、8 位存指数、23 位存小数部分，写成 <code>1.小数 × 2^e</code> 时开头那个 1 可以省略，所以有 24 位有效二进制数字。binary64 用 52 位小数，加上省略的 1 共 53 位。</p></div>
+<div class="el-p"><p>把 <code>1.000…000</code> 最右边的 0 改成 1，增加了 <code>2^-23</code>。再乘原本的 <code>2^e</code>，就得到正数区间 <code>[2^e, 2^(e+1))</code> 内相邻 <code>float</code> 的间隔 <code>2^(e-23)</code>。这个末位所代表的量常写作一 ULP。在同一档内，舍入到最近数时，最大误差为半格。恰好在中点时，本例取末位为偶数的一侧。可对照 <a href="https://docs.oracle.com/cd/E19422-01/819-3693/ncg_goldberg.html" class="external external-link">Goldberg 的 Relative Error and Ulps、Exactly Rounded Operations</a>。</p></div>
+<div class="el-ol"><ol>
+<li><code>524288 = 2^19</code>，<code>1048576 = 2^20</code>。百万位于两者之间。单精度间隔为 <code>2^(19-23) = 0.0625</code> 米。双精度间隔为 <code>2^(19-52) ≈ 1.164 × 10^-10</code> 米。</li>
+<li>从整百万往右，首个中点在 <code>+0.03125</code> 米。0.03 仍靠近零格，0.04 靠近 0.0625。第二个中点为 0.09375，故 0.10 会跳到 0.125。工程还直接取这两个中点测试，分别舍入到第 0 格和第 2 格。</li>
+<li>每帧写回单精度位置时，<code>1_000_000f + 0.01f</code> 每次都落回同一格。上一帧的 0.01 没有存下来，第 4 次仍然只是在尝试加 0.01。</li>
+</ol></div>
+<div class="el-p"><p>实际量格距用 <code>MathF.BitIncrement(eye) - eye</code>。对这里的有限输入，<code>BitIncrement</code> 返回严格大于输入的下一个可表示值。看 <a href="https://raw.githubusercontent.com/dotnet/runtime/v8.0.0/src/libraries/System.Private.CoreLib/src/System/MathF.cs" class="external external-link">.NET 8.0.0 的 MathF.BitIncrement 源码</a>，对于百万这样的正数，它将位模式作为整数加一，再按单精度读出。正好在 <code>2^20</code> 时向上间隔是 0.125，向下却是 0.0625。零附近还存在没有隐含首位 1 的极小数，不能把正规数公式硬套到零。<code>float.Epsilon</code> 只适合指认紧邻零的那个正数，用它当百万米处的位置容差会失去意义。</p></div>
+<div class="el-h2"><h2 id="在循环里找出第一次写坏的位置" data-heading="在循环里找出第一次写坏的位置">在循环里找出第一次写坏的位置</h2></div>
+<div class="el-p"><p>完整包已实现三条路径。跟写时打开 <code>Precision.cs</code> 的 <code>Precision.Stairs(int start)</code>。保留循环外的 <code>float eye = start</code> 和 <code>float sum = eye</code>。在 <code>for (int i = 0; i &lt;= 10; i++)</code> 内，从声明 <code>x</code> 开始到更新 <code>sum</code> 结束，重写为下列语句。其后的 <code>expected</code>、日志和检查全部保留。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>csharp</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="csharp" data-theme="github-light github-dark"><code data-language="csharp" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">double</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> x</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> start </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">+</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> i </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">*</span><span style="--shiki-light:#005cc5;--shiki-dark:#79b8ff;" data-token-type="value"> 0.01</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">float</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> early</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation"> (</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">float</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">)</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">x </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">-</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> eye</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">float</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> relative</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation"> (</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">float</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">)(</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">x </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">-</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> start</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">);</span></span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">if</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation"> (</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">i </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">&gt;</span><span style="--shiki-light:#005cc5;--shiki-dark:#79b8ff;" data-token-type="value"> 0</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">)</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">    sum </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">+=</span><span style="--shiki-light:#005cc5;--shiki-dark:#79b8ff;" data-token-type="value"> 0.01f</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span></code></pre></div></figure></div>
+<div class="el-p"><p><code>0.01</code> 按 <code>double</code> 处理，<code>0.01f</code> 按 <code>float</code> 处理。两者本身都只能近似十进制百分之一。这里在 <code>x</code> 中保留了足以分辨厘米的信息。<code>relative</code> 先做双精度减法，最终只把 0 到 0.1 这一带的小数交给 <code>float</code>。<code>sum</code> 则独立模拟把全局位置存在单精度字段里。日志的 <code>sum_m</code> 打印 <code>sum - eye</code>，已经减过起点。</p></div>
+<div class="el-p"><p>复跑 <code>stairs</code>，确认 <code>first=4 jumps=2 sumEnd=0.0000000 m</code>。如果 <code>relative_m</code> 和 <code>early_m</code> 同时在第 1 步为零，先看 <code>x</code> 的赋值有没有写成 <code>(float)(start + i * 0.01)</code>。可以在副本故意这样写，预期 <code>stairs relative i=1</code> 报错，恢复上面的第一行后重跑。</p></div>
+<div class="el-h2"><h2 id="只改变离原点的距离" data-heading="只改变离原点的距离">只改变离原点的距离</h2></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>powershell</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="powershell" data-theme="github-light github-dark"><code data-language="powershell" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">dotnet run </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">-</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">c Release </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">--</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> stairs mid</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">dotnet run </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">-</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">c Release </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">--</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> stairs edge</span></span></code></pre></div></figure></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:right;">起点 B</th><th style="text-align:right;">朝正方向的一格，米</th><th style="text-align:right;"><code>early</code> 第一次变化</th><th style="text-align:right;">十步后 <code>early</code>，米</th><th style="text-align:right;">十步后 <code>sum - eye</code>，米</th></tr></thead><tbody><tr><td style="text-align:right;">65536</td><td style="text-align:right;">0.0078125</td><td style="text-align:right;">1</td><td style="text-align:right;">0.1015625</td><td style="text-align:right;">0.078125</td></tr><tr><td style="text-align:right;">1000000</td><td style="text-align:right;">0.0625</td><td style="text-align:right;">4</td><td style="text-align:right;">0.125</td><td style="text-align:right;">0</td></tr><tr><td style="text-align:right;">1048576</td><td style="text-align:right;">0.125</td><td style="text-align:right;">7</td><td style="text-align:right;">0.125</td><td style="text-align:right;">0</td></tr></tbody></table></div></div>
+<div class="el-p"><p>表头特意写了“朝正方向”。1048576 正好是 2²⁰，右边一格 0.125 米，左边一格却只有 0.0625 米。以这个点为起点，每帧从全局位置重新算，向右要超过半格 0.0625 米，第 7 步才变。若在纸上把运动改为向左，只需超过 0.03125 米，第 4 步便会变。两侧跨越的是不同的指数区间。</p></div>
+<div class="el-p"><p>自检一下，在 65536 米处，提前转换的路径每帧都在动，能据此宣布修好了吗？第 1、2 步分别到 0.0078125 和 0.0234375 米，第二次位移是第一次的两倍。逐步累加每步又只走一格。只数变化次数会漏掉步长错误，所以工程同时核对每一步的位置和首次跳动。</p></div>
+<div class="el-p"><p>保留三路对照。下一章让镜头也移动，检查两次舍入能否恰好互相抵消。</p></div>
+<div class="el-p"><p><a href="tutorials-6b6651c224e2.html#%E9%85%8D%E5%A5%97%E5%B7%A5%E7%A8%8B" class="internal internal-link alias" data-slug="tutorials-6b6651c224e2">从总览取得配套工程</a> · <a href="tutorials-ffe9b5580709.html" class="internal internal-link alias" data-slug="tutorials-ffe9b5580709">下一章《追拍时怎样保住两厘米的间距》</a></p></div></div></article><div class="chips assets"><a class="chip" href="asset-60582b19fe87.zip" download="FarOrigin-1.0.zip">↓ FarOrigin-1.0.zip</a></div><section class="chapter-end">
+    
+    <div class="book-actions"><button class="start" data-complete aria-pressed="false">标记本章已完成</button><div class="course-meter"><progress max="7" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 7 章 · 0%</span></div></div>
+    <div class="neighbors"><a href="tutorials-6b6651c224e2.html">← 课程总览</a>
+    <a href="tutorials-ffe9b5580709.html">下一章 · 追拍时怎样保住两厘米的间距 →</a></div></section><div class="mobile-refs"><h3>反向引用 · 2</h3><a  href="tutorials-6b6651c224e2.html">走到百万米外镜头为什么发抖</a><a  href="tutorials-ffe9b5580709.html">走到百万米外镜头为什么发抖 · 追拍时怎样保住两厘米的间距</a></div></div>
+<aside class="outline"><h3><svg aria-hidden="true" class="lucide lucide-list" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" /> </svg>本页目录</h3><a class="level2" href="#%E5%81%9C%E5%9C%A8%E7%AC%AC-3-%E6%AD%A5%E5%86%8D%E5%90%91%E5%89%8D%E4%B8%80%E6%AD%A5">停在第 3 步，再向前一步</a><a class="level2" href="#%E7%94%A8%E7%9B%B8%E9%82%BB%E6%95%B0%E9%A2%84%E6%B5%8B%E4%B8%8B%E4%B8%80%E6%AC%A1%E8%B7%B3%E5%8A%A8">用相邻数预测下一次跳动</a><a class="level2" href="#%E5%9C%A8%E5%BE%AA%E7%8E%AF%E9%87%8C%E6%89%BE%E5%87%BA%E7%AC%AC%E4%B8%80%E6%AC%A1%E5%86%99%E5%9D%8F%E7%9A%84%E4%BD%8D%E7%BD%AE">在循环里找出第一次写坏的位置</a><a class="level2" href="#%E5%8F%AA%E6%94%B9%E5%8F%98%E7%A6%BB%E5%8E%9F%E7%82%B9%E7%9A%84%E8%B7%9D%E7%A6%BB">只改变离原点的距离</a><h3>反向引用 · 2</h3><a  href="tutorials-6b6651c224e2.html">走到百万米外镜头为什么发抖</a><a  href="tutorials-ffe9b5580709.html">走到百万米外镜头为什么发抖 · 追拍时怎样保住两厘米的间距</a></aside>
+</main>
+<footer><div class="wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a><span>580 篇知识条目　·　由 <a href="https://quartz.jzhao.xyz/">Quartz</a> 构建</span><a href="#top">回到顶部 ↑</a></div></footer>
+<dialog id="search" aria-label="搜索知识库"><div class="query"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg><input type="search" placeholder="搜索标题、正文、标签或 API" aria-label="关键词" autofocus><button aria-label="关闭搜索"><svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button></div><div id="results" aria-live="polite"></div></dialog>
+</body></html>

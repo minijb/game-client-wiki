@@ -1,0 +1,98 @@
+"""Validate only this example's four-input Luban 5.3.0 project. No publishing."""
+import argparse, json, re, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+def diagnose(text):
+    m = re.search(r"TbSkill\[(\d+)\]\.(effects\[\d+\]\.effect_id)\s*=\s*(-?\d+).*引用表:TbEffect 中不存在", text)
+    if m:
+        return dict(error="MissingReference", table="TbSkill", id=int(m[1]),
+                    field=m[2], value=int(m[3]), targetTable="TbEffect")
+    # Only range diagnostics for the three constrained fields in this fixture.
+    m = re.search(r"TbSkill\[(\d+)\]\.(flight_ms|height_cm|effects\[\d+\]\.delay_ms)"
+                  r":(-?\d+).*不在范围", text)
+    if m:
+        return dict(error="Range", table="TbSkill", id=int(m[1]),
+                    field=m[2], value=int(m[3]))
+    m = re.search(r"配置表 'TbEffect'.*?主键值:'(-?\d+)' 重复", text)
+    if m:
+        return dict(error="DuplicateKey", table="TbEffect", id=int(m[1]), field="id")
+    m = re.search(r"错误位置:\s*\[([A-Z]+\d+)\]\s*([^\r\n]*)", text)
+    if m and "delay_ms" in text:
+        for signal, code in (("不是 int 类型值","InvalidInteger"),("缺少数据","MissingField")):
+            if signal in text:
+                return dict(error=code, table="TbSkill", cell=m[1], field="effects[].delay_ms")
+    return None
+
+def business(skills):
+    if not isinstance(skills, list) or not skills:
+        raise ValueError("Expected skill rows")
+    errors = []
+    for row in skills:
+        effects = row["effects"]
+        if not isinstance(effects, list):
+            raise ValueError("Expected effects list")
+        if not effects:
+            errors.append(dict(error="EmptyEffects", table="TbSkill", id=row["id"], field="effects"))
+        for i in range(1, len(effects)):
+            prev = effects[i-1]["delay_ms"]
+            cur = effects[i]["delay_ms"]
+            if cur < prev:
+                errors.append(dict(error="DelayOrder", table="TbSkill", id=row["id"],
+                                   field=f"effects[{i}].delay_ms", value=cur, previous=prev))
+    return errors
+
+def run(project, dll):
+    result = dict(status="blocked", stage="inputs", lubanExit=None, jsonWritten=False,
+                  business="skipped", errors=[])
+    try:
+        dll = dll.resolve(strict=True)
+        with tempfile.TemporaryDirectory(prefix="example-") as temp:
+            work = Path(temp)
+            for rel in ["luban.conf","Defines/Skill.xml","DataTables/Skill.xlsx","DataTables/Effect.xlsx"]:
+                dest = work / rel
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(project / rel, dest)
+            result["stage"] = "luban"
+            cmd = ["dotnet", str(dll), "--conf", "luban.conf", "-t", "client",
+                   "-c", "cs-simple-json", "-d", "json", "--strict",
+                   "-x", "outputCodeDir=Stage/Code", "-x", "outputDataDir=Stage/Data"]
+            proc = subprocess.run(cmd, cwd=work, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                  timeout=60, encoding="utf-8", errors="replace")
+            target = work / "Stage/Data/tbskill.json"
+            result.update(lubanExit=proc.returncode, jsonWritten=target.is_file())
+            if proc.returncode != 0:
+                diagnostic = diagnose(proc.stdout)
+                # Never promote a failed build; unknown failures require manual review.
+                for line in proc.stdout.splitlines():
+                    if "|ERROR|" in line or not diagnostic:
+                        print(line.replace(str(work), "<WORK>").replace(str(dll.parent), "<TOOLS>"),
+                              file=sys.stderr)
+                if not diagnostic:
+                    result["errors"] = [dict(error="GeneratorFailure")]
+                    return 2, result
+                result.update(status="rejected", errors=[diagnostic])
+                return 1, result
+            result["stage"] = "output"
+            data = json.loads(target.read_text(encoding="utf-8-sig"))
+            if not (target.parent / "tbeffect.json").is_file():
+                raise FileNotFoundError("effect table")
+            result["stage"] = "business"
+            errors = business(data)
+            if errors:
+                result.update(status="rejected", business="failed", errors=errors)
+                return 1, result
+            result.update(status="passed", business="passed", stage="done")
+            return 0, result
+    except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
+        result["errors"] = [dict(error=type(exc).__name__)]
+        return 2, result
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--project", type=Path, required=True)
+    p.add_argument("--luban", type=Path, required=True)
+    args = p.parse_args()
+    rc, result = run(args.project, args.luban)
+    print(json.dumps(result, ensure_ascii=False, sort_keys=True))
+    sys.exit(rc)
+

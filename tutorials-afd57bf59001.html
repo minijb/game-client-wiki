@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>桥面的方格为什么折了一道弯 · 客户端手记</title><meta name="description" content="在栈桥上铺一张 8 列、12 行的棋盘图。上一章已经算出每个像素里三个顶点的权重，把权重乘上三个顶点的纹理坐标再相加，听起来很自然。先猜猜，桥面会沿哪一条线折起来？">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css?v=9b4a128e0979">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('wiki-theme')||'light'}catch{}</script>
+<script defer src="site.js?v=9b4a128e0979"></script></head>
+<body id="top" data-version="9b4a128e0979"><header><div class="bar wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a>
+<nav aria-label="主导航" id="nav"><a href="index.html" >首页</a><a href="quick.html" >速查区</a><a href="labs.html" >实验区</a><a href="docs.html" >文档区</a><a href="tutorials.html" aria-current="page">教程区</a><a href="interview.html" >面试宝典</a></nav>
+<div class="controls"><button data-search aria-label="搜索知识库"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg></button>
+<button id="theme" aria-label="切换明暗主题"><svg aria-hidden="true" class="lucide lucide-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /> </svg><svg aria-hidden="true" class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg></button>
+<a aria-label="GitHub 仓库" href="https://github.com/minijb/game-client-wiki"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1a11.3 11.3 0 0 0-3.56 22c.57.1.77-.25.77-.55v-2.14c-3.16.69-3.83-1.34-3.83-1.34-.52-1.32-1.26-1.67-1.26-1.67-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.74 2.66 1.24 3.31.94.1-.74.4-1.24.73-1.53-2.52-.29-5.18-1.27-5.18-5.62 0-1.24.45-2.26 1.18-3.05-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.12 1.16a10.7 10.7 0 0 1 5.68 0c2.17-1.47 3.12-1.16 3.12-1.16.62 1.57.23 2.73.12 3.02.73.79 1.17 1.81 1.17 3.05 0 4.36-2.66 5.32-5.2 5.6.41.36.77 1.04.77 2.1v3.18c0 .31.21.66.78.55A11.3 11.3 0 0 0 12 1Z"/></svg></a>
+<button id="menu" aria-label="展开导航" aria-controls="nav" aria-expanded="false"><svg aria-hidden="true" class="lucide lucide-menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /> </svg></button></div></div></header>
+<main class="reader" data-course="arena-raster" data-chapters="project clip edge depth uv filter" data-lesson="uv">
+<aside class="tree"><h3><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg>系列目录</h3><div class="book-tree"><a href="tutorials-49155d3881e1.html" >从三角形到屏幕像素 · 用 C# 画一座海边栈桥</a><div class="course-meter"><progress max="6" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 6 章 · 0%</span></div><details ><summary>01 把场景放进画面</summary><a href="tutorials-0f7c051c43ad.html" ><span data-marker="project">1</span>同样大的路牌为什么越走越小</a><a href="tutorials-81d1a7dce084.html" ><span data-marker="clip">2</span>镜头靠近时为什么整块桥板都消失了</a></details><details ><summary>02 决定每个像素归谁</summary><a href="tutorials-4cfbe1ee1a27.html" ><span data-marker="edge">3</span>拼成方牌的两个三角形为什么漏了一条缝</a><a href="tutorials-f7b85e53157a.html" ><span data-marker="depth">4</span>调换绘制顺序为什么红柱断了</a></details><details open><summary>03 给木板贴图</summary><a href="tutorials-afd57bf59001.html" aria-current="page"><span data-marker="uv">5</span>桥面的方格为什么折了一道弯</a><a href="tutorials-383a84df32b3.html" ><span data-marker="filter">6</span>木板拉近后怎样让纹理平滑一些</a></details>
+    <a class="project-link" href="tutorials-49155d3881e1.html#%E9%85%8D%E5%A5%97%E5%B7%A5%E7%A8%8B"><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg> 配套工程</a></div></aside>
+<div class="paper"><div class="crumb"><a href="index.html">首页</a> / <a href="tutorials.html">教程区</a> / CSharp</div>
+<h1>桥面的方格为什么折了一道弯</h1><div class="metadata"><time>更新于 2026-12-30</time><button class="chip" data-filter="渲染">渲染</button></div>
+
+<details class="mobile-index"><summary>系列目录与本页章节</summary><div class="tree"><div class="book-tree"><a href="tutorials-49155d3881e1.html" >从三角形到屏幕像素 · 用 C# 画一座海边栈桥</a><div class="course-meter"><progress max="6" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 6 章 · 0%</span></div><details ><summary>01 把场景放进画面</summary><a href="tutorials-0f7c051c43ad.html" ><span data-marker="project">1</span>同样大的路牌为什么越走越小</a><a href="tutorials-81d1a7dce084.html" ><span data-marker="clip">2</span>镜头靠近时为什么整块桥板都消失了</a></details><details ><summary>02 决定每个像素归谁</summary><a href="tutorials-4cfbe1ee1a27.html" ><span data-marker="edge">3</span>拼成方牌的两个三角形为什么漏了一条缝</a><a href="tutorials-f7b85e53157a.html" ><span data-marker="depth">4</span>调换绘制顺序为什么红柱断了</a></details><details open><summary>03 给木板贴图</summary><a href="tutorials-afd57bf59001.html" aria-current="page"><span data-marker="uv">5</span>桥面的方格为什么折了一道弯</a><a href="tutorials-383a84df32b3.html" ><span data-marker="filter">6</span>木板拉近后怎样让纹理平滑一些</a></details>
+    <a class="project-link" href="tutorials-49155d3881e1.html#%E9%85%8D%E5%A5%97%E5%B7%A5%E7%A8%8B"><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg> 配套工程</a></div></div><a class="level2" href="#%E5%85%88%E6%89%BE%E4%B8%80%E8%A1%8C%E5%8F%AA%E6%9C%89%E6%95%B0%E6%8D%AE%E5%87%BA%E9%94%99%E7%9A%84%E5%83%8F%E7%B4%A0">先找一行只有数据出错的像素</a><a class="level2" href="#%E5%85%88%E7%94%A8%E6%A1%A5%E7%9A%84%E7%9C%9F%E5%AE%9E%E8%B7%9D%E7%A6%BB%E6%B1%82%E4%B8%80%E9%81%8D">先用桥的真实距离求一遍</a><a class="level2" href="#%E6%8A%8A%E4%B8%93%E4%B8%BA%E5%B9%B3%E6%A1%A5%E6%8E%A8%E5%87%BA%E6%9D%A5%E7%9A%84%E8%A7%82%E5%AF%9F%E5%8F%98%E6%88%90%E9%80%9A%E7%94%A8%E7%AE%97%E6%B3%95">把专为平桥推出来的观察变成通用算法</a><a class="level2" href="#%E6%8D%A2%E6%9D%A1%E5%AF%B9%E8%A7%92%E7%BA%BF%E5%86%8D%E6%9F%A5%E4%B8%80%E6%AC%A1">换条对角线再查一次</a></details>
+<div class="lesson-info">第 5 章　/　共 6 章　·　<a href="tutorials-49155d3881e1.html">从三角形到屏幕像素 · 用 C# 画一座海边栈桥</a>
+    <div>前置章节　<a href="tutorials-f7b85e53157a.html">调换绘制顺序为什么红柱断了</a></div></div><article><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p><a href="tutorials-49155d3881e1.html" class="internal internal-link alias" data-slug="tutorials-49155d3881e1">课程总览</a> · 上一章 <a href="tutorials-f7b85e53157a.html" class="internal internal-link alias" data-slug="tutorials-f7b85e53157a">调换绘制顺序为什么红柱断了</a></p></div>
+<div class="el-p"><p>在栈桥上铺一张 8 列、12 行的棋盘图。上一章已经算出每个像素里三个顶点的权重，把权重乘上三个顶点的纹理坐标再相加，听起来很自然。先猜猜，桥面会沿哪一条线折起来？</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>powershell</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="powershell" data-theme="github-light github-dark"><code data-language="powershell" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">dotnet run </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">--</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> uv</span></span></code></pre></div></figure></div>
+<div class="el-p"><p><span class="internal-embed media-embed image-embed is-loaded" src="asset-a3f1a75a7176.png" alt="同一块栈桥，左图沿对角线发生弯折，右图纵线向远处汇聚"><img src="./asset-a3f1a75a7176.png" alt="同一块栈桥，左图沿对角线发生弯折，右图纵线向远处汇聚"></span></p></div>
+<div class="el-p"><p>看左图中央向左下方延伸的折痕。这里没有漏点，桥面的覆盖仍然有 18,900 个像素。换成右图的算法，8,872 个像素换了颜色。下面从一个颜色恰好没变的点查起。</p></div>
+<div class="el-h2"><h2 id="先找一行只有数据出错的像素" data-heading="先找一行只有数据出错的像素">先找一行只有数据出错的像素</h2></div>
+<div class="el-p"><p><code>Art.Deck</code> 在每个顶点附上 <code>(U,V)</code>。U 从左到右，V 从桥的近端走向远端，范围都是 0 到 1。<code>Art.Grid</code> 把 <code>8U</code> 和 <code>12V</code> 的整数部分相加，和为偶数就画深蓝，否则画浅黄。以下坐标属于整幅 384 × 256 画布。</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>顶点</th><th>世界位置（米）</th><th>屏幕位置</th><th>U，V</th></tr></thead><tbody><tr><td>A</td><td>(-1.75,0,2)</td><td>(24,248)</td><td>0，0</td></tr><tr><td>B</td><td>(1.75,0,2)</td><td>(360,248)</td><td>1，0</td></tr><tr><td>C</td><td>(1.75,0,8)</td><td>(234,158)</td><td>1，1</td></tr><tr><td>D</td><td>(-1.75,0,8)</td><td>(150,158)</td><td>0，1</td></tr></tbody></table></div></div>
+<div class="el-p"><p>保持 <code>x=192</code>，先停在 <code>y=187</code>。勾选「显示对角线 AC」，看左图中跨过这条线的格子。再把「像素行」改到 202，看两边是否仍在同一种颜色里。「复位」回到 187。</p></div>
+<div class="el-div"><div data-wiki-demo="pixel-sample"></div></div>
+<div class="el-p"><p>不运行脚本也可以用下表对照。格号从左侧近端的 <code>(0,0)</code> 算起，所有取整都在 UV 保留完整精度时完成。</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>像素行</th><th>屏幕线性 U，V</th><th>校正 U，V</th><th>格号和颜色</th></tr></thead><tbody><tr><td>187</td><td>0.753571，0.672222</td><td>0.503001，0.338936</td><td>(6,8) 与 (4,4) 都是深色</td></tr><tr><td>202</td><td>0.691071，0.505556</td><td>0.502397，0.203579</td><td>(5,6) 浅色，(4,2) 深色</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="先用桥的真实距离求一遍" data-heading="先用桥的真实距离求一遍">先用桥的真实距离求一遍</h2></div>
+<div class="el-p"><p><code>(192,187)</code> 对应中心 <code>(192.5,187.5)</code>。它在 ABC 内。A、B 的屏幕 Y 都是 248，C 是 158。保持屏幕线性时，C 的权重就是 <code>(248-187.5)/(248-158)=0.672222…</code>，也就成了 V。再沿 X 解 <code>192.5=24+336×权重B+210×权重C</code>，B 和 C 的权重之和给出 U。</p></div>
+<div class="el-p"><p>用真实桥面复核。桥低于眼睛 1.25 米，把中心代回第一章的关系式。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>187.5 = 128 + 192 × 1.25 / Z</span></span>
+<span data-line=""><span>Z = 240 / 59.5 ≈ 4.033613 米</span></span>
+<span data-line=""><span>V = (Z - 2) / (8 - 2) ≈ 0.338936</span></span>
+<span data-line=""><span>X = (192.5 - 192) × Z / 192</span></span>
+<span data-line=""><span>U = (X + 1.75) / 3.5 ≈ 0.503001</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>一个沿地面只走过约三分之一的位置，在屏幕高度上已经走过约三分之二。每个三角形若各自在屏幕里均匀分摊 U、V，共享边上的坐标可以相同，跨过边时坐标改变的快慢和方向却会变。格线就在那里转弯了。</p></div>
+<div class="el-h2"><h2 id="把专为平桥推出来的观察变成通用算法" data-heading="把专为平桥推出来的观察变成通用算法">把专为平桥推出来的观察变成通用算法</h2></div>
+<div class="el-p"><p>能不能处理倾斜甚至竖直的三角形？设三维点在三角形上的真实权重依次为 <code>a,b,c</code>，它们的和等于 1。透视投影要把 X 除以 Z。把这个商拆成三项，拿第一项看</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>X / Z = (a × XA + b × XB + c × XC) / Z</span></span>
+<span data-line=""><span>      = (a × ZA / Z) × (XA / ZA) + 其余两项</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>同一组系数也适用于 Y，三项系数之和为 1，因为 <code>Z=a×ZA+b×ZB+c×ZC</code>。所以第一项的屏幕权重 <code>l=a×ZA/Z</code>。反过来，要从屏幕权重 <code>l,m,n</code> 恢复真实权重，就先分别除以各自的 Z，再把结果除以三项之和。一般投影里这里使用裁剪坐标 w，本例 <code>w=Z</code>。</p></div>
+<div class="el-p"><p>打开 <code>Pipeline.Raster</code>。保留深度比较之前的面积权重，随后再改写，用来求 <code>MapU</code>、<code>MapV</code>。<code>Q</code> 是 <code>Project</code> 保存的 <code>1/Z</code>。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>csharp</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="csharp" data-theme="github-light github-dark"><code data-language="csharp" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">double</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> q</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> l </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">*</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> a</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">Q</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> +</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> m </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">*</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> b</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">Q</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> +</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> n </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">*</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> c</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">Q</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">l </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> l </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">*</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> a</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">Q</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> /</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> q</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">m </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> m </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">*</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> b</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">Q</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> /</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> q</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">n </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> n </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">*</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> c</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">Q</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> /</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> q</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>代码里的 <code>a,b,c</code> 是顶点，<code>l,m,n</code> 改写后才是上式的真实权重。上章的窗口深度已经是常数加 <code>1/Z</code> 的倍数，不能在这一步重复校正。<code>Program.cs</code> 中的 <code>Coordinates</code> 另外断言该点的深度仍约为 <code>0.802222</code>。</p></div>
+<div class="el-p"><p>对照 <a href="https://docs.vulkan.org/spec/latest/chapters/primsrast.html#primsrast-polygons" class="external external-link">Vulkan 的三角形光栅化与插值</a>，可看到窗口深度和需要透视校正的属性采用不同处理。<a href="https://www.w3.org/TR/WGSL/#interpolation" class="external external-link">WGSL 的 Interpolation</a>还提供 <code>linear</code>、<code>perspective</code> 和 <code>flat</code>。贴在桥板上的图案适合跟随几何表面，屏幕坐标上的直线渐变可选 <code>linear</code>，整片固定的整数标识则适合 <code>flat</code>。</p></div>
+<div class="el-h2"><h2 id="换条对角线再查一次" data-heading="换条对角线再查一次">换条对角线再查一次</h2></div>
+<div class="el-p"><p><code>Grid(true,true)</code> 改用 BD 切分。这里四角共面，纹理坐标与板上的位置线性对应。换切法后每个覆盖点都应落到同一块板的同一处。日志 <code>flipError</code> 是两次 V 的最大绝对差，本机为 <code>2.22E-016</code>，代码也检查 U，两者都须小于 <code>1e-10</code>。若恰好压在棋盘格界线，极小的浮点差就可能改变取整结果，先比较 UV。</p></div>
+<div class="el-p"><p>想看断言怎样拦截错误，在独立副本的 <code>Pipeline.cs</code> 暂把 <code>if (CorrectUv)</code> 改为 <code>if (CorrectUv &amp;&amp; a.Q &lt; 0)</code>。裁剪后所有 Q 都为正，校正被跳过，实跑 <code>changed=0</code>，抛出 <code>no UV contrast</code>。还原后重跑 <code>uv</code>，检查 187 行的 V 和总异色数。下一步保持这组坐标，把解析的棋盘格换成一张分辨率有限的木板纹理。</p></div>
+<div class="el-p"><p>下一章 <a href="tutorials-383a84df32b3.html" class="internal internal-link alias" data-slug="tutorials-383a84df32b3">木板拉近后怎样让纹理平滑一些</a></p></div></div></article><section class="chapter-end">
+    
+    <div class="book-actions"><button class="start" data-complete aria-pressed="false">标记本章已完成</button><div class="course-meter"><progress max="6" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 6 章 · 0%</span></div></div>
+    <div class="neighbors"><a href="tutorials-f7b85e53157a.html">← 上一章 · 调换绘制顺序为什么红柱断了</a>
+    <a href="tutorials-383a84df32b3.html">下一章 · 木板拉近后怎样让纹理平滑一些 →</a></div></section><div class="mobile-refs"><h3>反向引用 · 3</h3><a  href="tutorials-383a84df32b3.html">从三角形到屏幕像素 · 用 C# 画一座海边栈桥 · 木板拉近后怎样让纹理平滑一些</a><a  href="tutorials-f7b85e53157a.html">从三角形到屏幕像素 · 用 C# 画一座海边栈桥 · 调换绘制顺序为什么红柱断了</a><a  href="tutorials-49155d3881e1.html">从三角形到屏幕像素 · 用 C# 画一座海边栈桥</a></div></div>
+<aside class="outline"><h3><svg aria-hidden="true" class="lucide lucide-list" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" /> </svg>本页目录</h3><a class="level2" href="#%E5%85%88%E6%89%BE%E4%B8%80%E8%A1%8C%E5%8F%AA%E6%9C%89%E6%95%B0%E6%8D%AE%E5%87%BA%E9%94%99%E7%9A%84%E5%83%8F%E7%B4%A0">先找一行只有数据出错的像素</a><a class="level2" href="#%E5%85%88%E7%94%A8%E6%A1%A5%E7%9A%84%E7%9C%9F%E5%AE%9E%E8%B7%9D%E7%A6%BB%E6%B1%82%E4%B8%80%E9%81%8D">先用桥的真实距离求一遍</a><a class="level2" href="#%E6%8A%8A%E4%B8%93%E4%B8%BA%E5%B9%B3%E6%A1%A5%E6%8E%A8%E5%87%BA%E6%9D%A5%E7%9A%84%E8%A7%82%E5%AF%9F%E5%8F%98%E6%88%90%E9%80%9A%E7%94%A8%E7%AE%97%E6%B3%95">把专为平桥推出来的观察变成通用算法</a><a class="level2" href="#%E6%8D%A2%E6%9D%A1%E5%AF%B9%E8%A7%92%E7%BA%BF%E5%86%8D%E6%9F%A5%E4%B8%80%E6%AC%A1">换条对角线再查一次</a><h3>反向引用 · 3</h3><a  href="tutorials-383a84df32b3.html">从三角形到屏幕像素 · 用 C# 画一座海边栈桥 · 木板拉近后怎样让纹理平滑一些</a><a  href="tutorials-f7b85e53157a.html">从三角形到屏幕像素 · 用 C# 画一座海边栈桥 · 调换绘制顺序为什么红柱断了</a><a  href="tutorials-49155d3881e1.html">从三角形到屏幕像素 · 用 C# 画一座海边栈桥</a></aside>
+</main>
+<footer><div class="wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a><span>580 篇知识条目　·　由 <a href="https://quartz.jzhao.xyz/">Quartz</a> 构建</span><a href="#top">回到顶部 ↑</a></div></footer>
+<dialog id="search" aria-label="搜索知识库"><div class="query"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg><input type="search" placeholder="搜索标题、正文、标签或 API" aria-label="关键词" autofocus><button aria-label="关闭搜索"><svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button></div><div id="results" aria-live="polite"></div></dialog>
+</body></html>

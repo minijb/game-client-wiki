@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>停派之后，哪一秒才算开始休息 · 客户端手记</title><meta name="description" content="第 2 秒达到 60 分，第 5 秒跌到 40，第 6 秒又轮到增援。若规则只有「小于 60 就允许」，第 6 秒必派。抢修员刚有空摸到开关，敌人就来了。我们希望队员先从交战中抽身，再有三个完整的休息间隔。">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css?v=9b4a128e0979">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('wiki-theme')||'light'}catch{}</script>
+<script defer src="site.js?v=9b4a128e0979"></script></head>
+<body id="top" data-version="9b4a128e0979"><header><div class="bar wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a>
+<nav aria-label="主导航" id="nav"><a href="index.html" >首页</a><a href="quick.html" >速查区</a><a href="labs.html" >实验区</a><a href="docs.html" >文档区</a><a href="tutorials.html" aria-current="page">教程区</a><a href="interview.html" >面试宝典</a></nav>
+<div class="controls"><button data-search aria-label="搜索知识库"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg></button>
+<button id="theme" aria-label="切换明暗主题"><svg aria-hidden="true" class="lucide lucide-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /> </svg><svg aria-hidden="true" class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg></button>
+<a aria-label="GitHub 仓库" href="https://github.com/minijb/game-client-wiki"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1a11.3 11.3 0 0 0-3.56 22c.57.1.77-.25.77-.55v-2.14c-3.16.69-3.83-1.34-3.83-1.34-.52-1.32-1.26-1.67-1.26-1.67-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.74 2.66 1.24 3.31.94.1-.74.4-1.24.73-1.53-2.52-.29-5.18-1.27-5.18-5.62 0-1.24.45-2.26 1.18-3.05-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.12 1.16a10.7 10.7 0 0 1 5.68 0c2.17-1.47 3.12-1.16 3.12-1.16.62 1.57.23 2.73.12 3.02.73.79 1.17 1.81 1.17 3.05 0 4.36-2.66 5.32-5.2 5.6.41.36.77 1.04.77 2.1v3.18c0 .31.21.66.78.55A11.3 11.3 0 0 0 12 1Z"/></svg></a>
+<button id="menu" aria-label="展开导航" aria-controls="nav" aria-expanded="false"><svg aria-hidden="true" class="lucide lucide-menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /> </svg></button></div></div></header>
+<main class="reader" data-course="encounter-director" data-chapters="encounter-director-clock encounter-director-pressure encounter-director-pace encounter-director-budget encounter-director-gates encounter-director-commit encounter-director-assist encounter-director-feedback encounter-director-replay" data-lesson="encounter-director-pace">
+<aside class="tree"><h3><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg>系列目录</h3><div class="book-tree"><a href="tutorials-b92e49965975.html" >一场遭遇战何时增援何时休息</a><div class="course-meter"><progress max="9" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 9 章 · 0%</span></div><details open><summary>01 看懂队伍的压力</summary><a href="tutorials-713640180424.html" ><span data-marker="encounter-director-clock">1</span>玩家还在挨打，为什么又来了一船敌人</a><a href="tutorials-7cfff04e8b42.html" ><span data-marker="encounter-director-pressure">2</span>两人只有一人受困，队伍压力该怎么算</a><a href="tutorials-73a0d4291f67.html" aria-current="page"><span data-marker="encounter-director-pace">3</span>停派之后，哪一秒才算开始休息</a></details><details ><summary>02 让增援安全登岸</summary><a href="tutorials-6aa71c3acb13.html" ><span data-marker="encounter-director-budget">4</span>休息很久，下一波会把预算一次花光吗</a><a href="tutorials-eb978a482eb6.html" ><span data-marker="encounter-director-gates">5</span>怎样排除任何队员看得到的登岸点</a><a href="tutorials-ae30b6165050.html" ><span data-marker="encounter-director-commit">6</span>镜头已经转过来，刚选好的点还能用吗</a></details><details ><summary>03 检验难度调整</summary><a href="tutorials-2f03fc239f35.html" ><span data-marker="encounter-director-assist">7</span>缓一缓和少来一人有什么区别</a><a href="tutorials-b4b1425961fb.html" ><span data-marker="encounter-director-feedback">8</span>敌人变少，为什么喘息时间也变短了</a><a href="tutorials-b1eaa4f45b75.html" ><span data-marker="encounter-director-replay">9</span>结局完全相同，怎样找出第一次分歧</a></details>
+    <a class="project-link" href="tutorials-b92e49965975.html#%E9%85%8D%E5%A5%97%E5%B7%A5%E7%A8%8B"><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg> 配套工程</a></div></aside>
+<div class="paper"><div class="crumb"><a href="index.html">首页</a> / <a href="tutorials.html">教程区</a> / CSharp</div>
+<h1>停派之后，哪一秒才算开始休息</h1><div class="metadata"><time>更新于 2026-12-30</time><button class="chip" data-filter="游戏AI">游戏AI</button><button class="chip" data-filter="玩法">玩法</button></div>
+
+<details class="mobile-index"><summary>系列目录与本页章节</summary><div class="tree"><div class="book-tree"><a href="tutorials-b92e49965975.html" >一场遭遇战何时增援何时休息</a><div class="course-meter"><progress max="9" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 9 章 · 0%</span></div><details open><summary>01 看懂队伍的压力</summary><a href="tutorials-713640180424.html" ><span data-marker="encounter-director-clock">1</span>玩家还在挨打，为什么又来了一船敌人</a><a href="tutorials-7cfff04e8b42.html" ><span data-marker="encounter-director-pressure">2</span>两人只有一人受困，队伍压力该怎么算</a><a href="tutorials-73a0d4291f67.html" aria-current="page"><span data-marker="encounter-director-pace">3</span>停派之后，哪一秒才算开始休息</a></details><details ><summary>02 让增援安全登岸</summary><a href="tutorials-6aa71c3acb13.html" ><span data-marker="encounter-director-budget">4</span>休息很久，下一波会把预算一次花光吗</a><a href="tutorials-eb978a482eb6.html" ><span data-marker="encounter-director-gates">5</span>怎样排除任何队员看得到的登岸点</a><a href="tutorials-ae30b6165050.html" ><span data-marker="encounter-director-commit">6</span>镜头已经转过来，刚选好的点还能用吗</a></details><details ><summary>03 检验难度调整</summary><a href="tutorials-2f03fc239f35.html" ><span data-marker="encounter-director-assist">7</span>缓一缓和少来一人有什么区别</a><a href="tutorials-b4b1425961fb.html" ><span data-marker="encounter-director-feedback">8</span>敌人变少，为什么喘息时间也变短了</a><a href="tutorials-b1eaa4f45b75.html" ><span data-marker="encounter-director-replay">9</span>结局完全相同，怎样找出第一次分歧</a></details>
+    <a class="project-link" href="tutorials-b92e49965975.html#%E9%85%8D%E5%A5%97%E5%B7%A5%E7%A8%8B"><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg> 配套工程</a></div></div><a class="level2" href="#%E5%85%88%E6%9A%82%E5%81%9C%E5%9C%A8%E7%AC%AC-6-%E7%A7%92">先暂停在第 6 秒</a><a class="level2" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E6%8A%8A%E5%81%9C%E6%B4%BE%E5%92%8C%E4%BC%91%E6%81%AF%E6%8B%86%E5%BC%80">为什么要把停派和休息拆开</a><a class="level2" href="#%E5%85%88%E8%BD%AC%E6%8D%A2%E9%98%B6%E6%AE%B5%E5%86%8D%E8%AF%A2%E9%97%AE%E6%98%AF%E5%90%A6%E5%87%BA%E8%88%B9">先转换阶段，再询问是否出船</a><a class="level2" href="#%E5%88%B0%E6%9C%9F%E9%82%A3%E4%B8%80%E5%88%BB%E5%8F%88%E6%8C%A8%E4%BA%86%E4%B8%80%E4%B8%8B">到期那一刻又挨了一下</a></details>
+<div class="lesson-info">第 3 章　/　共 9 章　·　<a href="tutorials-b92e49965975.html">一场遭遇战何时增援何时休息</a>
+    <div>前置章节　<a href="tutorials-7cfff04e8b42.html">两人只有一人受困，队伍压力该怎么算</a></div></div><article><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p><a href="tutorials-b92e49965975.html" class="internal internal-link alias" data-slug="tutorials-b92e49965975">课程总览</a> · <a href="asset-39a36e9676c8.zip" class="internal internal-link alias" data-slug="asset-39a36e9676c8.zip" download="WaveDirector-1.0.zip">下载 WaveDirector 1.0</a></p></div>
+<div class="el-p"><p>第 2 秒达到 60 分，第 5 秒跌到 40，第 6 秒又轮到增援。若规则只有「小于 60 就允许」，第 6 秒必派。抢修员刚有空摸到开关，敌人就来了。我们希望队员先从交战中抽身，再有三个完整的休息间隔。</p></div>
+<div class="el-h2"><h2 id="先暂停在第-6-秒" data-heading="先暂停在第 6 秒">先暂停在第 6 秒</h2></div>
+<div class="el-p"><p>两名队员从 0 分开始。交战保留原分，否则先减 20，最低 0，再加伤害的两倍，最高 100。A 在第 1、2 秒受伤 12、18，连续交战到第 4 秒。B 只在第 3、11、12 秒交战，受伤 6、9、8。每个偶数秒有一次提议机会。预测一下，改休息时间从三秒到两秒，会增加哪次提议？</p></div>
+<div class="el-div"><div data-wiki-demo="wave-pressure"></div></div>
+<div class="el-p"><p>先看第 6 秒的最高分和恢复期限，再移到第 8 秒观察提议。若没有交互控件，下表记录相同的基准。横着看同一秒，竖着看阶段留了多久。</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>秒</th><th>队内最高分</th><th>处理本步输入后的阶段</th><th>该步的增援提议</th></tr></thead><tbody><tr><td>0、1</td><td>0、24</td><td>增援 Build</td><td>0</td></tr><tr><td>2、3、4</td><td>60、60、60</td><td>停派 Drain</td><td>无</td></tr><tr><td>5</td><td>40</td><td>停派 Drain</td><td>无</td></tr><tr><td>6、7、8</td><td>20、0、0</td><td>休息 Rest，恢复期限为 9</td><td>无</td></tr><tr><td>9、10</td><td>0、0</td><td>增援 Build</td><td>10</td></tr><tr><td>11、12、13、14</td><td>18、34、14、0</td><td>增援 Build</td><td>12、14</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="为什么要把停派和休息拆开" data-heading="为什么要把停派和休息拆开">为什么要把停派和休息拆开</h2></div>
+<div class="el-p"><p>假如从第 2 秒高压时就启动三秒倒计时，第 5 秒已经到期，其中大半时间 A 仍在躲敌人。新规则把停派当成第一道保护，已有敌人留在场上，等待战斗自然缓和。直到两人都脱战且最高分不超过 20 才开始计休息时间。进入线 60 与退出线 20 之间有一段区间，同样的 40 分会因先前处于哪个阶段得到不同决定。这种保留历史的做法叫滞回。</p></div>
+<div class="el-p"><p><a href="https://cdn.cloudflare.steamstatic.com/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf" class="external external-link">Valve 2009 年讲稿 Adaptive Dramatic Pacing 的 Peak Fade 与 Relax</a> 区分了当前战斗收尾和真正喘息的时间，还会在高峰持续一段时间并结合推进距离结束休息。本例想让危险的第 2 秒立即撤销提议，省去维持高峰的阶段，也不沿用原游戏时长。好处是能保护受困队员，代价是压力短暂越线也会完整触发一次停派。</p></div>
+<div class="el-h2"><h2 id="先转换阶段再询问是否出船" data-heading="先转换阶段，再询问是否出船">先转换阶段，再询问是否出船</h2></div>
+<div class="el-p"><p>跟写时加入 <code>03Pace.cs</code> 的 <code>Phase</code>、<code>Beat</code> 和 <code>Tempo</code>，保留上一章的逐步读数。<code>Beat</code> 保存读数、当前阶段、最早恢复秒、是否轮到出船和是否提出请求。<code>resumeAt=-1</code> 表示没有执行中的休息计时。构造时要求高压线大于 20、休息至少一步。</p></div>
+<div class="el-p"><p>在 <code>Tempo.Step</code> 中用 <code>!signal.Busy &amp;&amp; signal.Peak &lt;= 20</code> 算出 <code>quiet</code>。按下表顺序写 <code>switch</code>，每个命中的分支用 <code>break</code> 结束，未命中就维持原状。</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>进入本步时</th><th>条件</th><th>本步写入</th></tr></thead><tbody><tr><td>Build</td><td>分数 ≥ 高压线</td><td>Drain</td></tr><tr><td>Drain</td><td>quiet</td><td>Rest，<code>resumeAt = t + pause</code></td></tr><tr><td>Rest</td><td>不再 quiet</td><td>Drain，清除期限</td></tr><tr><td>Rest</td><td>到达或超过期限</td><td>Build，清除期限</td></tr></tbody></table></div></div>
+<div class="el-p"><p>在整个 <code>switch</code> 结束后才写下面两行。提议是给后续预算和地图的请求，仍可能被拒绝。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>csharp</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="csharp" data-theme="github-light github-dark"><code data-language="csharp" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">bool</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> due</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> Clock</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">Due</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">(</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">signal</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">T</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">);</span></span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">return</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword"> new</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function"> Beat</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">(</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">signal</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">,</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> phase</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">,</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> resumeAt</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">,</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> due</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">,</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> due </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">&amp;&amp;</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> phase </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">==</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> Phase</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">Build</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">);</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>如果先按旧阶段决定能否出船，之后才处理压力，第 2 秒就会多提议一船。若只在偶数步推进状态，又会错过第 9 秒的恢复。接上 <code>Tempo.Run</code> 和 <code>Lessons.Pace</code>，简易入口调用 <code>Lessons.Pace(false);</code> 或传 <code>true</code>。成品运行以下命令。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>powershell</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="powershell" data-theme="github-light github-dark"><code data-language="powershell" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">dotnet run </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">-</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">c Release </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">--</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> pace</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">dotnet run </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">-</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">c Release </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">--</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> pace alt</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>基准 <code>phases=BBDDDDRRRBBBBBB</code>，休息占第 6、7、8 步，即区间 <code>[6,9)</code>。第 9 秒恢复但没有轮到出船。改为两秒，恢复时刻正好为 8，多出第 8 秒提议。单阈值对照给出 <code>0,6,8,10,12,14</code>。仅把进入线改成 61，最高的 60 触发不了停派，八个偶数全部有提议。</p></div>
+<div class="el-h2"><h2 id="到期那一刻又挨了一下" data-heading="到期那一刻又挨了一下">到期那一刻又挨了一下</h2></div>
+<div class="el-p"><p>把第 7 秒的 B 改为受伤 1、正在交战，保持原来的第 11 秒受击。先猜第 12 秒会不会派，再看日志 <code>hit@7</code>。</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>休三秒时，第 7 秒中断休息，第 8 秒重新进入 Rest，期限为 11。偏偏在第 11 秒 B 又受伤 9。交战检查排在到期检查前，先回到 Drain。第 12 秒仍交战，第 13 秒才重进 Rest，要等到 16。整段只提议第 0 秒。</li>
+<li><span class="list-bullet"></span>休两秒时，重设的期限为 10。此时已经恢复 Build，第 11 秒的 18 分达不到 60，最终提议为 0、10、12、14。</li>
+</ul></div>
+<div class="el-p"><p>在副本里把 <code>case Phase.Rest when !quiet:</code> 改成 <code>case Phase.Rest when !quiet &amp;&amp; signal.T &lt; resumeAt:</code>。再跑成品 <code>pace</code>，实测会得到 <code>interrupt requests: expected 0, actual 0,12,14</code>。这个错误平时躲在到期与受伤同秒的边界上。恢复原分支并重跑。下一篇保留三秒规则，检查四次提议中哪些真能付得起船费。</p></div>
+<div class="el-p"><p><a href="tutorials-7cfff04e8b42.html" class="internal internal-link alias" data-slug="tutorials-7cfff04e8b42">上一章 · 两人只有一人受困，队伍压力该怎么算</a>　｜　<a href="tutorials-6aa71c3acb13.html" class="internal internal-link alias" data-slug="tutorials-6aa71c3acb13">下一章 · 休息很久，下一波会把预算一次花光吗</a></p></div></div></article><div class="chips assets"><a class="chip" href="asset-39a36e9676c8.zip" download="WaveDirector-1.0.zip">↓ WaveDirector-1.0.zip</a></div><section class="chapter-end">
+    
+    <div class="book-actions"><button class="start" data-complete aria-pressed="false">标记本章已完成</button><div class="course-meter"><progress max="9" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 9 章 · 0%</span></div></div>
+    <div class="neighbors"><a href="tutorials-7cfff04e8b42.html">← 上一章 · 两人只有一人受困，队伍压力该怎么算</a>
+    <a href="tutorials-6aa71c3acb13.html">下一章 · 休息很久，下一波会把预算一次花光吗 →</a></div></section><div class="mobile-refs"><h3>反向引用 · 3</h3><a  href="tutorials-b92e49965975.html">一场遭遇战何时增援何时休息</a><a  href="tutorials-6aa71c3acb13.html">一场遭遇战何时增援何时休息 · 休息很久，下一波会把预算一次花光吗</a><a  href="tutorials-7cfff04e8b42.html">一场遭遇战何时增援何时休息 · 两人只有一人受困，队伍压力该怎么算</a></div></div>
+<aside class="outline"><h3><svg aria-hidden="true" class="lucide lucide-list" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" /> </svg>本页目录</h3><a class="level2" href="#%E5%85%88%E6%9A%82%E5%81%9C%E5%9C%A8%E7%AC%AC-6-%E7%A7%92">先暂停在第 6 秒</a><a class="level2" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E6%8A%8A%E5%81%9C%E6%B4%BE%E5%92%8C%E4%BC%91%E6%81%AF%E6%8B%86%E5%BC%80">为什么要把停派和休息拆开</a><a class="level2" href="#%E5%85%88%E8%BD%AC%E6%8D%A2%E9%98%B6%E6%AE%B5%E5%86%8D%E8%AF%A2%E9%97%AE%E6%98%AF%E5%90%A6%E5%87%BA%E8%88%B9">先转换阶段，再询问是否出船</a><a class="level2" href="#%E5%88%B0%E6%9C%9F%E9%82%A3%E4%B8%80%E5%88%BB%E5%8F%88%E6%8C%A8%E4%BA%86%E4%B8%80%E4%B8%8B">到期那一刻又挨了一下</a><h3>反向引用 · 3</h3><a  href="tutorials-b92e49965975.html">一场遭遇战何时增援何时休息</a><a  href="tutorials-6aa71c3acb13.html">一场遭遇战何时增援何时休息 · 休息很久，下一波会把预算一次花光吗</a><a  href="tutorials-7cfff04e8b42.html">一场遭遇战何时增援何时休息 · 两人只有一人受困，队伍压力该怎么算</a></aside>
+</main>
+<footer><div class="wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a><span>580 篇知识条目　·　由 <a href="https://quartz.jzhao.xyz/">Quartz</a> 构建</span><a href="#top">回到顶部 ↑</a></div></footer>
+<dialog id="search" aria-label="搜索知识库"><div class="query"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg><input type="search" placeholder="搜索标题、正文、标签或 API" aria-label="关键词" autofocus><button aria-label="关闭搜索"><svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button></div><div id="results" aria-live="polite"></div></dialog>
+</body></html>

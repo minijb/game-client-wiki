@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>两个人站上踏板，闸门什么时候开 · 客户端手记</title><meta name="description" content="课程总览 · 从一句话到一次失败 · dotnet run -- brief">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css?v=9b4a128e0979">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('wiki-theme')||'light'}catch{}</script>
+<script defer src="site.js?v=9b4a128e0979"></script></head>
+<body id="top" data-version="9b4a128e0979"><header><div class="bar wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a>
+<nav aria-label="主导航" id="nav"><a href="index.html" >首页</a><a href="quick.html" >速查区</a><a href="labs.html" >实验区</a><a href="docs.html" >文档区</a><a href="tutorials.html" aria-current="page">教程区</a><a href="interview.html" >面试宝典</a></nav>
+<div class="controls"><button data-search aria-label="搜索知识库"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg></button>
+<button id="theme" aria-label="切换明暗主题"><svg aria-hidden="true" class="lucide lucide-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /> </svg><svg aria-hidden="true" class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg></button>
+<a aria-label="GitHub 仓库" href="https://github.com/minijb/game-client-wiki"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1a11.3 11.3 0 0 0-3.56 22c.57.1.77-.25.77-.55v-2.14c-3.16.69-3.83-1.34-3.83-1.34-.52-1.32-1.26-1.67-1.26-1.67-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.74 2.66 1.24 3.31.94.1-.74.4-1.24.73-1.53-2.52-.29-5.18-1.27-5.18-5.62 0-1.24.45-2.26 1.18-3.05-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.12 1.16a10.7 10.7 0 0 1 5.68 0c2.17-1.47 3.12-1.16 3.12-1.16.62 1.57.23 2.73.12 3.02.73.79 1.17 1.81 1.17 3.05 0 4.36-2.66 5.32-5.2 5.6.41.36.77 1.04.77 2.1v3.18c0 .31.21.66.78.55A11.3 11.3 0 0 0 12 1Z"/></svg></a>
+<button id="menu" aria-label="展开导航" aria-controls="nav" aria-expanded="false"><svg aria-hidden="true" class="lucide lucide-menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /> </svg></button></div></div></header>
+<main class="reader" data-course="arena-ai" data-chapters="brief examples contract plan rules room panel scope join faults transfer" data-lesson="brief">
+<aside class="tree"><h3><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg>系列目录</h3><div class="book-tree"><a href="tutorials-608a6631584c.html" >从玩法设计到 AI 协作交付</a><div class="course-meter"><progress max="11" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 11 章 · 0%</span></div><details open><summary>01 从一句话到一次失败</summary><a href="tutorials-74d5906beabb.html" aria-current="page"><span data-marker="brief">1</span>两个人站上踏板，闸门什么时候开</a><a href="tutorials-1f143890d019.html" ><span data-marker="examples">2</span>先写一个能让错误实现露馅的例子</a><a href="tutorials-6aecf3d814ab.html" ><span data-marker="contract">3</span>把开门这件事放到哪个系统里</a></details><details ><summary>02 三份可以独立验收的任务</summary><a href="tutorials-5547932fffd6.html" ><span data-marker="plan">4</span>哪些工作可以同时交给 AI</a><a href="tutorials-e7d8eb1ca4e0.html" ><span data-marker="rules">5</span>把踏板判定交给规则实现者</a><a href="tutorials-7188050bba56.html" ><span data-marker="room">6</span>规则还没写好，怎样先做房间</a><a href="tutorials-35660253a0ce.html" ><span data-marker="panel">7</span>门已经开了，重连时还要再响一次吗</a></details><details ><summary>03 接收交付与验证架构</summary><a href="tutorials-9c9bbbbe6d0f.html" ><span data-marker="scope">8</span>三个助手都说通过，能直接合并吗</a><a href="tutorials-f1520cc79238.html" ><span data-marker="join">9</span>重放七步，检查门、角色与反馈</a><a href="tutorials-cda31701eefc.html" ><span data-marker="faults">10</span>故意引入六个错误，测试能发现几个</a><a href="tutorials-42652f9bfba3.html" ><span data-marker="transfer">11</span>策划想把三步改成半秒，该重写哪些代码</a></details>
+    <a class="project-link" href="tutorials-608a6631584c.html#%E9%85%8D%E5%A5%97%E5%B7%A5%E7%A8%8B"><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg> 配套工程</a></div></aside>
+<div class="paper"><div class="crumb"><a href="index.html">首页</a> / <a href="tutorials.html">教程区</a> / AI 辅助开发</div>
+<h1>两个人站上踏板，闸门什么时候开</h1><div class="metadata"><time>更新于 2026-12-29</time><button class="chip" data-filter="架构">架构</button><button class="chip" data-filter="工作流">工作流</button><button class="chip" data-filter="提示工程">提示工程</button><button class="chip" data-filter="自动化测试">自动化测试</button></div>
+
+<details class="mobile-index"><summary>系列目录与本页章节</summary><div class="tree"><div class="book-tree"><a href="tutorials-608a6631584c.html" >从玩法设计到 AI 协作交付</a><div class="course-meter"><progress max="11" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 11 章 · 0%</span></div><details open><summary>01 从一句话到一次失败</summary><a href="tutorials-74d5906beabb.html" aria-current="page"><span data-marker="brief">1</span>两个人站上踏板，闸门什么时候开</a><a href="tutorials-1f143890d019.html" ><span data-marker="examples">2</span>先写一个能让错误实现露馅的例子</a><a href="tutorials-6aecf3d814ab.html" ><span data-marker="contract">3</span>把开门这件事放到哪个系统里</a></details><details ><summary>02 三份可以独立验收的任务</summary><a href="tutorials-5547932fffd6.html" ><span data-marker="plan">4</span>哪些工作可以同时交给 AI</a><a href="tutorials-e7d8eb1ca4e0.html" ><span data-marker="rules">5</span>把踏板判定交给规则实现者</a><a href="tutorials-7188050bba56.html" ><span data-marker="room">6</span>规则还没写好，怎样先做房间</a><a href="tutorials-35660253a0ce.html" ><span data-marker="panel">7</span>门已经开了，重连时还要再响一次吗</a></details><details ><summary>03 接收交付与验证架构</summary><a href="tutorials-9c9bbbbe6d0f.html" ><span data-marker="scope">8</span>三个助手都说通过，能直接合并吗</a><a href="tutorials-f1520cc79238.html" ><span data-marker="join">9</span>重放七步，检查门、角色与反馈</a><a href="tutorials-cda31701eefc.html" ><span data-marker="faults">10</span>故意引入六个错误，测试能发现几个</a><a href="tutorials-42652f9bfba3.html" ><span data-marker="transfer">11</span>策划想把三步改成半秒，该重写哪些代码</a></details>
+    <a class="project-link" href="tutorials-608a6631584c.html#%E9%85%8D%E5%A5%97%E5%B7%A5%E7%A8%8B"><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg> 配套工程</a></div></div><a class="level2" href="#%E5%85%88%E5%9C%A8%E7%BB%88%E7%AB%AF%E7%9C%8B%E8%A7%81%E4%BA%89%E8%AE%AE">先在终端看见争议</a><a class="level2" href="#%E7%AC%AC%E4%B8%80%E6%AC%A1%E6%80%8E%E6%A0%B7%E6%8A%8A%E9%9C%80%E6%B1%82%E4%BA%A4%E7%BB%99-ai">第一次怎样把需求交给 AI</a><a class="level2" href="#%E5%81%9A%E4%B8%80%E6%AC%A1%E8%AE%BE%E8%AE%A1%E5%86%B3%E5%AE%9A">做一次设计决定</a></details>
+<div class="lesson-info">第 1 章　/　共 11 章　·　<a href="tutorials-608a6631584c.html">从玩法设计到 AI 协作交付</a>
+    </div><article><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p><a href="tutorials-608a6631584c.html" class="internal internal-link alias" data-slug="tutorials-608a6631584c">课程总览</a> · 从一句话到一次失败 · <code>dotnet run -- brief</code></p></div>
+<div class="el-p"><p>策划发来一条消息。</p></div>
+<div class="el-blockquote"><blockquote>
+<p>两个人站上浅水里的两块踏板，闸门就打开。别让人反复刷开闸特效。断线回来门应该还在。</p>
+</blockquote></div>
+<div class="el-p"><p>你准备把它交给 AI。先试一次很常见的交付方式，让它把踏板、开关和动画全写好，再看门能不能开。两个人一直站对位置时，下面两个实现都能通过。有人在最后一步移开半只脚时，它们会把玩家带到不同的地方。</p></div>
+<div class="el-h2"><h2 id="先在终端看见争议" data-heading="先在终端看见争议">先在终端看见争议</h2></div>
+<div class="el-p"><p>从<a href="tutorials-608a6631584c.html#%E9%85%8D%E5%A5%97%E5%B7%A5%E7%A8%8B" class="internal internal-link alias" data-slug="tutorials-608a6631584c">总览的配套工程</a>下载起始包。进入 <code>ArenaAI-Start</code>，运行 <code>dotnet run -- brief</code>。这里直接调用旧做法 <code>Review/Examples.cs</code> 中的 <code>Accumulated</code>，无须提前完成任何任务。</p></div>
+<div class="el-p"><p>场景只有两个玩家和一扇门。每 20 ms 采样一次，脚底位置用整数毫米表示。A 要踩在 6000 到 6499，B 要踩在 7500 到 7999，交换两人的位置也行。先把开门时间压缩为三个有效步，方便手算。表格中 <code>0</code> 表示还没有打开。</p></div>
+<div class="el-p"><p>先停在第 3 步，看两边还差几格。再点第 5 步，判断两人能不能穿过。把第 3 步的 B 从 8000 改为 7999 毫米，保持其余输入不变，再比较一次。关闭脚本时，下面的表格保留了离开一步的完整记录。</p></div>
+<div class="el-div"><div data-wiki-demo="gate-steps"></div></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:right;">步末</th><th>A / B 坐标</th><th style="text-align:right;">暂停累计的进度</th><th style="text-align:right;">离开清零的进度</th><th>玩家会看到什么</th></tr></thead><tbody><tr><td style="text-align:right;">1</td><td>6000 / 7500</td><td style="text-align:right;">1</td><td style="text-align:right;">1</td><td>门未开</td></tr><tr><td style="text-align:right;">2</td><td>6100 / 7700</td><td style="text-align:right;">2</td><td style="text-align:right;">2</td><td>只差一步</td></tr><tr><td style="text-align:right;">3</td><td>6100 / 8000</td><td style="text-align:right;">2</td><td style="text-align:right;">0</td><td>进度条第一次不同</td></tr><tr><td style="text-align:right;">4</td><td>6000 / 7600</td><td style="text-align:right;">3</td><td style="text-align:right;">1</td><td>第一种做法已经开门</td></tr><tr><td style="text-align:right;">5</td><td>6250 / 7850</td><td style="text-align:right;">3</td><td style="text-align:right;">2</td><td>两种做法会允许不同的移动</td></tr><tr><td style="text-align:right;">6</td><td>6350 / 7550</td><td style="text-align:right;">3</td><td style="text-align:right;">3</td><td>都开了，但首次打开步号不同</td></tr><tr><td style="text-align:right;">7</td><td>6250 / 7900</td><td style="text-align:right;">3</td><td style="text-align:right;">3</td><td>两边都能通过</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>看到门开了，只能证明这次它确实开过。</strong> 如果验收录像从第 7 步才开始，就没法发现第 5 步有玩家已经提前穿过了门。</p></div>
+<div class="el-h2"><h2 id="第一次怎样把需求交给-ai" data-heading="第一次怎样把需求交给 AI">第一次怎样把需求交给 AI</h2></div>
+<div class="el-p"><p>把原话和下面三行一起交给助手，先让它输出一份可供设计者裁决的对照。练习时可以隐藏 <code>Brief/需求与裁决.txt</code> 中第二段以后的答案。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>暂时不改文件。找出两种都会让门打开、却让玩家作出不同决定的解释。</span></span>
+<span data-line=""><span>给出最短输入序列，列出每步位置、门的进度和可通过时间。</span></span>
+<span data-line=""><span>把原话已承诺的行为、为了演示暂定的数字和需要设计者决定的问题分开。</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>检查回复是否只问了代码语言、网络框架和美术资源。那些问题会影响接入成本，可它们不能裁决第 3 步。好的需求分析要找出<strong>两种看起来合理的实现会在哪一步发生分歧</strong>。</p></div>
+<div class="el-h2"><h2 id="做一次设计决定" data-heading="做一次设计决定">做一次设计决定</h2></div>
+<div class="el-p"><p>本关希望两名玩家同时承担暴露在浅水区的风险。如果允许累计，队伍可以在安全时一闪而过，多次试探也能开门。因此本版要求连续占领。若游戏鼓励玩家保留探索进度，暂停累计也可能是合适的设计。选择随目标改变，写进规则后再验证。</p></div>
+<div class="el-p"><p>还有四处需要定下来。存活在移动后判断。两人交换位置仍有效。开门发生在步末，下一步移动才能通过。断线重入直接恢复已开启状态，过去的反馈不补播。这几项在 <code>Brief/需求与裁决.txt</code> 有完整定义。</p></div>
+<div class="el-p"><p><a href="https://martinfowler.com/bliki/SpecificationByExample.html" class="external external-link">Martin Fowler 的 Specification by Example</a>说明了具体例子为什么有助于讨论要求，以及有限例子无法涵盖全部输入的原因。这里既保留七步轨迹，也保留“连续有效、失效清零、首次打开后保持”的一般规则。</p></div>
+<div class="el-p"><p><strong>自己裁决一次</strong>　在表中把第 3 步的 8000 改成 7999。两种做法都应在第 3 步末开门。这个例子适合检查位置边界，但已无法单独分辨是否中断清零。下一章会让这两类问题分别对应可运行的断言。</p></div>
+<div class="el-p"><p><a href="tutorials-608a6631584c.html" class="internal internal-link alias" data-slug="tutorials-608a6631584c">课程总览</a>　·　<a href="tutorials-1f143890d019.html" class="internal internal-link alias" data-slug="tutorials-1f143890d019">先写一个能让错误实现露馅的例子 →</a></p></div></div></article><section class="chapter-end">
+    
+    <div class="book-actions"><button class="start" data-complete aria-pressed="false">标记本章已完成</button><div class="course-meter"><progress max="11" value="0" aria-label="系列进度"></progress><span data-progress aria-live="polite">0 / 11 章 · 0%</span></div></div>
+    <div class="neighbors"><a href="tutorials-608a6631584c.html">← 课程总览</a>
+    <a href="tutorials-1f143890d019.html">下一章 · 先写一个能让错误实现露馅的例子 →</a></div></section><div class="mobile-refs"><h3>反向引用 · 2</h3><a  href="tutorials-1f143890d019.html">从玩法设计到 AI 协作交付 · 先写一个能让错误实现露馅的例子</a><a  href="tutorials-608a6631584c.html">从玩法设计到 AI 协作交付</a></div></div>
+<aside class="outline"><h3><svg aria-hidden="true" class="lucide lucide-list" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" /> </svg>本页目录</h3><a class="level2" href="#%E5%85%88%E5%9C%A8%E7%BB%88%E7%AB%AF%E7%9C%8B%E8%A7%81%E4%BA%89%E8%AE%AE">先在终端看见争议</a><a class="level2" href="#%E7%AC%AC%E4%B8%80%E6%AC%A1%E6%80%8E%E6%A0%B7%E6%8A%8A%E9%9C%80%E6%B1%82%E4%BA%A4%E7%BB%99-ai">第一次怎样把需求交给 AI</a><a class="level2" href="#%E5%81%9A%E4%B8%80%E6%AC%A1%E8%AE%BE%E8%AE%A1%E5%86%B3%E5%AE%9A">做一次设计决定</a><h3>反向引用 · 2</h3><a  href="tutorials-1f143890d019.html">从玩法设计到 AI 协作交付 · 先写一个能让错误实现露馅的例子</a><a  href="tutorials-608a6631584c.html">从玩法设计到 AI 协作交付</a></aside>
+</main>
+<footer><div class="wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a><span>580 篇知识条目　·　由 <a href="https://quartz.jzhao.xyz/">Quartz</a> 构建</span><a href="#top">回到顶部 ↑</a></div></footer>
+<dialog id="search" aria-label="搜索知识库"><div class="query"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg><input type="search" placeholder="搜索标题、正文、标签或 API" aria-label="关键词" autofocus><button aria-label="关闭搜索"><svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button></div><div id="results" aria-live="polite"></div></dialog>
+</body></html>

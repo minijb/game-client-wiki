@@ -1,0 +1,29 @@
+runtime=10.0.11 os=Microsoft Windows NT 10.0.26100.0 arch=X64
+A1 canceled=True returned=False callbacks=0
+A2 register_inline=True wait=canceled underlying=pending
+A3 late_result=7
+B check_first=False rejected=True stale_visible=True slot=7
+B check_first=True rejected=True stale_visible=False slot=8
+C reset_first=True escape_allowed=False
+C reset_first=False escape_allowed=True
+PASS: modeled cases only. No Unity or network I/O.
+
+runtime=10.0.11 os=Microsoft Windows NT 10.0.26100.0 arch=X64
+A1 canceled=True returned=False callbacks=0
+A2 register_inline=True wait=canceled underlying=pending
+A3 late_result=7
+B check_first=False rejected=True stale_visible=True slot=7
+B check_first=True rejected=True stale_visible=False slot=8
+C reset_first=True escape_allowed=False
+C reset_first=False escape_allowed=True
+PASS: modeled cases only. No Unity or network I/O.
+
+runtime=10.0.11 os=Microsoft Windows NT 10.0.26100.0 arch=X64
+A1 canceled=True returned=False callbacks=0
+A2 register_inline=True wait=canceled underlying=pending
+A3 late_result=7
+B check_first=False rejected=True stale_visible=True slot=7
+B check_first=True rejected=True stale_visible=False slot=8
+C reset_first=True escape_allowed=False
+C reset_first=False escape_allowed=True
+PASS: modeled cases only. No Unity or network I/O.

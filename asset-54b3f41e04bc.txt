@@ -1,0 +1,306 @@
+"""One shared framebuffer, two probes, controlled changes to depth and blending."""
+import argparse
+import csv
+import json
+from pathlib import Path
+
+from wgl_surface import B, D, F, I, P, U, bind, check, ct, gl, integer, surface
+
+W, H = 640, 360
+PROBES = {"P": (320, 180), "Q": (200, 180)}
+GL_DEPTH_TEST, GL_BLEND, GL_DITHER = 0x0B71, 0x0BE2, 0x0BD0
+GL_LESS, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA = 0x0201, 0x0302, 0x0303
+GL_DEPTH_WRITEMASK, GL_DEPTH_FUNC = 0x0B72, 0x0B74
+GL_COLOR_BUFFER_BIT, GL_DEPTH_BUFFER_BIT = 0x4000, 0x0100
+GL_RGB, GL_DEPTH_COMPONENT = 0x1907, 0x1902
+GL_UNSIGNED_BYTE, GL_FLOAT = 0x1401, 0x1406
+GL_TRIANGLE_FAN, GL_PACK_ALIGNMENT = 0x0006, 0x0D05
+
+glEnable = bind(gl, "glEnable", None, U)
+glDisable = bind(gl, "glDisable", None, U)
+glDepthFunc = bind(gl, "glDepthFunc", None, U)
+glDepthMask = bind(gl, "glDepthMask", None, B)
+glBlendFunc = bind(gl, "glBlendFunc", None, U, U)
+glClear = bind(gl, "glClear", None, U)
+glClearDepth = bind(gl, "glClearDepth", None, D)
+glClearColor = bind(gl, "glClearColor", None, F, F, F, F)
+glColor4f = bind(gl, "glColor4f", None, F, F, F, F)
+glBegin = bind(gl, "glBegin", None, U)
+glVertex3f = bind(gl, "glVertex3f", None, F, F, F)
+glEnd = bind(gl, "glEnd", None)
+glViewport = bind(gl, "glViewport", None, I, I, I, I)
+glPixelStorei = bind(gl, "glPixelStorei", None, U, I)
+glReadPixels = bind(gl, "glReadPixels", None, I, I, I, I, U, U, P)
+
+
+def fan(center, edge, depth, rgba):
+    # Identity matrices, default depth range. Design units span 320 by 180.
+    glColor4f(*rgba)
+    glBegin(GL_TRIANGLE_FAN)
+    for x, y in [center, *edge, edge[0]]:
+        glVertex3f(x / 160 - 1, y / 90 - 1, 2 * depth - 1)
+    glEnd()
+
+
+def wall():
+    fan((86, 90), [(55, 14), (116, 14), (116, 151), (106, 161),
+                   (65, 161), (55, 151)], 0.5, (0.25, 0.25, 0.25, 1))
+
+
+def spark():
+    fan((143, 90), [(16, 90), (108, 108), (100, 137), (131, 117),
+                    (143, 173), (158, 118), (192, 133), (179, 106),
+                    (282, 90), (179, 74), (192, 47), (158, 62),
+                    (143, 7), (131, 63), (100, 43), (108, 72)],
+        0.625, (1, 0, 0, 0.5))
+
+
+def shield(alpha):
+    fan((198, 96), [(132, 143), (173, 151), (198, 166), (223, 151),
+                    (264, 143), (260, 85), (251, 59), (229, 36),
+                    (198, 18), (167, 36), (145, 59), (136, 85)],
+        0.25, (0, 0, 1, alpha))
+
+
+def late_marker():
+    # Diagnostic only. An intentionally late green patch at depth 0.375.
+    fan((164, 90), [(144, 78), (184, 78), (184, 102), (144, 102)],
+        0.375, (0, 1, 0, 0.5))
+
+
+def clear():
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
+
+
+def transparent(*, test=True, write=False, blend=True):
+    (glEnable if test else glDisable)(GL_DEPTH_TEST)
+    glDepthMask(write)
+    (glEnable if blend else glDisable)(GL_BLEND)
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
+
+
+def sample(case, step):
+    states = [integer(k) for k in
+              (GL_DEPTH_TEST, GL_DEPTH_FUNC, GL_DEPTH_WRITEMASK, GL_BLEND)]
+    for point, (x, y) in PROBES.items():
+        rgb, depth = (B * 3)(), F()
+        glReadPixels(x, y, 1, 1, GL_RGB, GL_UNSIGNED_BYTE, rgb)
+        glReadPixels(x, y, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, ct.byref(depth))
+        check(f"{case}/{step}/{point}")
+        yield [case, step, point, x, y, *states, *rgb, depth.value]
+
+
+def run(case, *, near_first=False, write=False, test=True, blend=True,
+        alpha=0.5, clear_mask=None, late=False):
+    glEnable(GL_DEPTH_TEST)
+    glDepthFunc(GL_LESS)
+    glDepthMask(True)
+    glDisable(GL_BLEND)
+    clear()
+    yield from sample(case, "clear")
+    if clear_mask is not None:
+        # Retain one surface to simulate two frames with known depth contents.
+        shield(1.0)
+        yield from sample(case, "previous_shield")
+        glDepthMask(clear_mask)
+        clear()
+        yield from sample(case, "next_clear")
+        transparent()
+        spark()
+        yield from sample(case, "spark")
+    else:
+        wall()
+        yield from sample(case, "wall")
+        transparent(test=test, write=write, blend=blend)
+        order = ["shield", "spark"] if near_first else ["spark", "shield"]
+        for label in order:
+            if label == "shield":
+                shield(alpha)
+            else:
+                spark()
+            yield from sample(case, label)
+        if late:
+            late_marker()
+            yield from sample(case, "marker")
+
+
+CASES = {
+    "A": {},
+    "B": dict(near_first=True),
+    "C": dict(near_first=True, write=True),
+    "D": dict(write=True),
+    "E": dict(test=False),
+    "F": dict(test=False, write=True),
+    "G": dict(blend=False),
+    "H": dict(near_first=True, write=True, alpha=0.0),
+    "I": dict(near_first=True, alpha=0.0),
+    "J": dict(clear_mask=False),
+    "K": dict(clear_mask=True),
+    "L": dict(late=True),
+    "M": dict(write=True, late=True),
+}
+HEADER = ["case", "step", "point", "x", "y", "test", "func", "write", "blend",
+          "r", "g", "b", "depth"]
+
+
+def initialize():
+    glViewport(0, 0, W, H)
+    glPixelStorei(GL_PACK_ALIGNMENT, 1)
+    glDisable(GL_DITHER)
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
+    glClearDepth(1.0)
+    glClearColor(0, 0, 0, 1)
+    check("initialize")
+
+
+def read_rgb():
+    pixels = (B * (W * H * 3))()
+    glReadPixels(0, 0, W, H, GL_RGB, GL_UNSIGNED_BYTE, pixels)
+    check("read RGB")
+    return bytes(pixels)
+
+
+# Independent, hand-calculated targets. RGB entries are 8-bit ideals.
+# Quantization and implementation precision can shift individual channels.
+BLACK = (0, 0, 0)
+GRAY = (64, 64, 64)
+RED = (128, 0, 0)
+BLUE = (0, 0, 128)
+RED_OVER_GRAY = (159, 32, 32)
+PURPLE = (64, 0, 128)
+# P RGB + depth after draw 1, P RGB + depth after draw 2, final Q RGB.
+EXPECT = {
+    "A": (RED, 1, PURPLE, 1, GRAY),
+    "B": (BLUE, 1, (128, 0, 64), 1, GRAY),
+    "C": (BLUE, 0.25, BLUE, 0.25, GRAY),
+    "D": (RED, 0.625, PURPLE, 0.25, GRAY),
+    "E": (RED, 1, PURPLE, 1, RED_OVER_GRAY),
+    "F": (RED, 1, PURPLE, 1, RED_OVER_GRAY),
+    "G": ((255, 0, 0), 1, (0, 0, 255), 1, GRAY),
+    "H": (BLACK, 0.25, BLACK, 0.25, GRAY),
+    "I": (BLACK, 1, RED, 1, GRAY),
+    # For J and K the first pair describes the second frame's clear.
+    "J": (BLACK, 0.25, BLACK, 0.25, RED),
+    "K": (BLACK, 1, RED, 1, RED),
+}
+
+
+def verify(case, rows, raw):
+    def compare(row, rgb, depth):
+        if (max(abs(x - y) for x, y in zip(row[9:12], rgb)) > 4
+                or abs(row[-1] - depth) > 0.0001):
+            raise ValueError(f"{row} expected RGB near {rgb}, depth near {depth}")
+
+    if len(rows) != (10 if case in "LM" else 8):
+        raise ValueError(f"{case}: unexpected probe count")
+    args = CASES[case]
+    for row in rows[-2:]:
+        expected = [int(args.get("test", True)), GL_LESS,
+                    int(args.get("write", False)), int(args.get("blend", True))]
+        if row[5:9] != expected:
+            raise ValueError(f"{case}: final states {row[5:9]} != {expected}")
+    base = {"L": "A", "M": "D"}.get(case, case)
+    a, z1, b, z2, q = EXPECT[base]
+    compare(rows[0], BLACK, 1)
+    compare(rows[1], BLACK, 1)
+    if case in "JK":
+        compare(rows[2], (0, 0, 255), 0.25)
+        compare(rows[3], BLACK, 1)
+        compare(rows[5], BLACK, 1)
+    else:
+        compare(rows[2], BLACK, 1)
+        compare(rows[3], GRAY, 0.5)
+        compare(rows[5], q, 0.5)
+    compare(rows[4], a, z1)
+    compare(rows[6], b, z2)
+    compare(rows[7], q, 1 if case in "JK" else 0.5)
+    if case in "LM":
+        compare(rows[8], (32, 128, 64) if case == "L" else PURPLE,
+                1 if case == "L" else 0.25)
+        compare(rows[9], GRAY, 0.5)
+    for row in rows[-2:]:
+        pos = 3 * (row[4] * W + row[3])
+        if list(raw[pos:pos + 3]) != row[9:12]:
+            raise ValueError(f"{row}: full-frame RGB disagrees with probe")
+
+
+def check_original_edge():
+    # Earlier, wider marker. Report coverage differences separately from L and M.
+    list(run("D", **CASES["D"]))
+    before = read_rgb()
+    fan((163, 92), [(139, 75), (187, 75), (187, 109), (139, 109)],
+        0.375, (0, 1, 0, 0.5))
+    after = read_rgb()
+    changed = [n for n in range(0, len(before), 3) if before[n:n+3] != after[n:n+3]]
+    return {"pixels": len(changed),
+            "examples": [dict(x=(n // 3) % W, y=(n // 3) // W,
+                              before=list(before[n:n+3]), after=list(after[n:n+3]))
+                         for n in changed[:4]]}
+
+
+def measure():
+    first, images = {}, {}
+    with surface(W, H) as info:
+        initialize()
+        info.update(blend_src=integer(0x0BE1), blend_dst=integer(0x0BE0),
+                    dither=integer(GL_DITHER), scissor=integer(0x0C11),
+                    alpha_test=integer(0x0BC0), pack_alignment=integer(GL_PACK_ALIGNMENT))
+        check("initial state")
+        if (info["blend_src"], info["blend_dst"], info["dither"], info["scissor"],
+                info["alpha_test"], info["pack_alignment"]) != (770, 771, 0, 0, 0, 1):
+            raise RuntimeError(f"unexpected initial state: {info}")
+        for order in (list(CASES), list(reversed(CASES))):
+            for case in order:
+                rows = list(run(case, **CASES[case]))
+                rgb = read_rgb()
+                verify(case, rows, rgb)
+                if case in first and (rows != first[case] or rgb != images[case]):
+                    raise ValueError(f"{case}: repeated results differ")
+                first[case], images[case] = rows, rgb
+        info["wider_marker_check"] = check_original_edge()
+    for later, earlier in (("L", "A"), ("M", "D")):
+        if [r[1:] for r in first[later][:8]] != [r[1:] for r in first[earlier]]:
+            raise ValueError(f"{later}: prefix does not match {earlier}")
+    info["sweeps"] = ["".join(CASES), "".join(reversed(CASES))]
+    info["identical_sweeps"] = True
+    info["different_rgb_pixels"] = {
+        pair: sum(x[i:i+3] != y[i:i+3] for i in range(0, W * H * 3, 3))
+        for pair in ("AD", "EF", "HI", "JK", "AL", "DM")
+        for x, y in [(images[pair[0]], images[pair[1]])]
+    }
+    differences = info["different_rgb_pixels"]
+    if differences["AD"] or differences["DM"] or differences["AL"] != 80 * 48:
+        raise ValueError(f"check the marker footprint and coverage: {differences}")
+    return info, first, images
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", type=Path, help="Create a new directory for CSV and JSON")
+    parser.add_argument("--figures", action="store_true", help="Also make figures with Pillow")
+    args = parser.parse_args()
+    if args.figures and not args.out:
+        parser.error("--figures requires --out")
+    info, cases, images = measure()
+    if args.out:
+        args.out.mkdir(parents=True, exist_ok=False)
+        with (args.out / "probes.csv").open("x", encoding="utf-8", newline="") as f:
+            w = csv.writer(f, lineterminator="\n")
+            w.writerow(HEADER)
+            for group in cases.values():
+                w.writerows(group)
+        with (args.out / "run.json").open("x", encoding="utf-8") as f:
+            json.dump(info, f, indent=2)
+            f.write("\n")
+        if args.figures:
+            from figures import make_figures
+            make_figures(args.out, cases, images, W, H)
+    print(json.dumps(info))
+    for case, rows in cases.items():
+        p, q = rows[-2:]
+        print(case, "P", p[9:12], p[12], "Q", q[9:12], q[12])
+    print("PASS: 13 cases x 2 sweeps, 108 probe records per sweep")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,99 @@
+ArenaAI 1.0 | Windows | .NET SDK 10.0.400
+两个发布包在同一空目录解压，各在项目根目录 dotnet build 后运行。起始单项退出 1 是预期结果。
+三位执行者各持独立起始副本，rules、room、panel 对比分别在合并前执行。后续按相同命令核对下载包。
+以下保留终端输出，SDK 工作负载验证提示对这些不需要外部包的项目没有阻断作用。
+
+验证工作负载时遇到问题。有关详细信息，请运行 "dotnet workload update"。
+ArenaAI-Start
+dotnet run --no-build -- spec
+FAIL edge-left tick=1 expected=1/1/0 got=1/0/0
+exit=1
+dotnet run --no-build -- room
+FAIL room t=1 expected=WrongRound got=Gap
+exit=1
+dotnet run --no-build -- panel
+FAIL panel missing progress
+exit=1
+scope rules
+delta Domain/Rule.cs
+allowed changes=1 of 3
+scope room
+delta Flow/Room.cs
+allowed changes=1 of 3
+scope panel
+delta View/Panel.cs
+allowed changes=1 of 3
+dotnet run --no-build -- scope ../ArenaAI
+delta Domain/Rule.cs
+delta Flow/Room.cs
+delta View/Panel.cs
+allowed changes=3 of 3
+exit=0
+ArenaAI
+dotnet run --no-build -- all
+--- brief ---
+tick | A.mm B.mm | old charge/open | expected charge/open
+   1 | 6000 7500 | 1/0 | 1/0
+   2 | 6100 7700 | 2/0 | 2/0
+   3 | 6100 8000 | 2/0 | 0/0
+   4 | 6000 7600 | 3/4 | 1/0
+   5 | 6250 7850 | 3/4 | 2/0
+   6 | 6350 7550 | 3/4 | 3/6
+   7 | 6250 7900 | 3/4 | 3/6
+old opens 4, expected opens 6, first wrong charge 3
+--- plan ---
+plan contract -> panel+room+rules -> join -> review
+blocked collision domain/Rule.cs
+blocked cycle
+blocked missing predecessor panel
+blocked path ../Rule.cs
+--- spec ---
+spec cases=9 frames=37
+--- room ---
+room accepted=3 rejected=8 passage=3 freshRound=1
+--- panel ---
+panel firstSeen=5 identity=7/1/3 repeated=0 restored=0 freshRound=1
+--- join ---
+join tick=1 charge=1 open=0 pass=False effects=0
+join tick=2 charge=2 open=0 pass=False effects=0
+join tick=3 charge=0 open=0 pass=False effects=0
+join tick=4 charge=1 open=0 pass=False effects=0
+join tick=5 charge=2 open=0 pass=False effects=0
+join tick=6 charge=3 open=6 pass=False effects=1
+join tick=7 charge=3 open=6 pass=True effects=1
+join open=6 crossing=7 liveEffects=1 rejoinEffects=0
+--- replay ---
+replay cuts=46 swap=3000 lastOpen=3000
+--- audit ---
+audit Domain -> System.Collections,System.Runtime
+audit Flow -> Gate.Domain,System.Collections,System.Runtime
+audit View -> Gate.Domain,System.Runtime
+--- faults ---
+caught inclusive right-open tick=1 expected=1/0/0 got=1/1/0
+caught pause gap-reset tick=3 expected=3/0/0 got=3/2/0
+caught no-life down tick=2 expected=2/0/0 got=2/2/2
+caught fixed-three down tick=5 expected=5/2/5 got=5/2/0
+caught reopens edge-left tick=4 expected=4/3/3 got=4/3/4
+caught fixed-side swap tick=1 expected=1/1/0 got=1/0/0
+faults caught=6
+ALL PASS
+exit=0
+
+独立复核在另一份临时解压的 Release 副本完成。先比较干净提交，再只在测试副本的 Cases/gates.json 追加半秒复核.json 中两组新用例。此时 scope 应报告范围外的变动。随后执行 spec 和 replay。在 Domain/Rule.cs 尾部另加引用 System.Console 的类型，audit 应拒绝。两项故意失败的命令均退出 1，测试驱动器验证退出码。
+
+delta Domain/Rule.cs
+delta Flow/Room.cs
+delta View/Panel.cs
+allowed changes=3 of 3
+NEGATIVE SCOPE
+delta Cases/gates.json
+delta Domain/Rule.cs
+delta Flow/Room.cs
+delta View/Panel.cs
+FAIL outside assignment Cases/gates.json
+HOLDOUT
+spec cases=11 frames=114
+replay cuts=125 swap=3000 lastOpen=3000
+NEGATIVE AUDIT
+FAIL review assembly System.Console
+HOLDOUT AND NEGATIVES PASS

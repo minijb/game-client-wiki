@@ -1,0 +1,43 @@
+ERROR: Shader Sprites/Default shader is not supported on this GPU (none of subshaders/fallbacks are suitable)
+ERROR: Shader Sprites/Mask shader is not supported on this GPU (none of subshaders/fallbacks are suitable)
+STUDY 2022.3.25f1c1 threads=4 burst=True timer=10000000
+STUDY ecb=ok 3->2->1 old=2:1 next=2:2 newChunk=True
+STUDY checked 0 A
+STUDY checked 1 B
+STUDY checked 2 C
+STUDY checked 3 D
+STUDY chunk capacity=128
+STUDY checked 4 E
+STUDY chunk capacity=128
+STUDY checked 5 F
+STUDY checked 6 B
+STUDY checked 7 C
+STUDY checked 8 D
+STUDY checked 9 E
+STUDY checked 10 F
+STUDY checked 11 A
+STUDY checked 12 C
+STUDY checked 13 D
+STUDY checked 14 E
+STUDY checked 15 F
+STUDY checked 16 A
+STUDY checked 17 B
+STUDY checked 18 D
+STUDY checked 19 E
+STUDY checked 20 F
+STUDY checked 21 A
+STUDY checked 22 B
+STUDY checked 23 C
+STUDY checked 24 E
+STUDY checked 25 F
+STUDY checked 26 A
+STUDY checked 27 B
+STUDY checked 28 C
+STUDY checked 29 D
+STUDY checked 30 F
+STUDY checked 31 A
+STUDY checked 32 B
+STUDY checked 33 C
+STUDY checked 34 D
+STUDY checked 35 E
+STUDY DONE 4608

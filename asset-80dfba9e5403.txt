@@ -1,0 +1,27 @@
+from pathlib import Path
+import os
+os.chdir(Path(__file__).resolve().parent)
+import csv,statistics as s
+from collections import defaultdict
+rows=list(csv.DictReader(open('Layout/raw.csv', encoding='utf-8-sig')));d=defaultdict(list)
+print('samples',len(rows),'alloc',sum(int(r['allocated']) for r in rows),'gc',sum(int(r['gc']) for r in rows))
+for r in rows:d[(r['count'],r['work'],r['layout'])].append(float(r['msPerStep'])*1e3)
+for k,x in d.items():
+ q=s.quantiles(x,n=4,method="inclusive")
+ print(*k,'median, q25, q75, min, max',*[round(t,3) for t in [s.median(x),q[0],q[2],min(x),max(x)]])
+from pathlib import Path
+import io, csv, statistics as st, re
+p=Path('Player')
+for trial in sorted(p.glob('six-*.csv')):
+    log=(p/(trial.stem.replace('six-', 'trial')+'-excerpt.txt')).read_text(encoding='utf-8',errors='replace')
+    freq=int(re.search('timer=([0-9]+)',log)[1])
+    print(trial, [l for l in log.splitlines() if 'STUDY' in l and 'checked' not in l])
+    raw=list(csv.DictReader(trial.open(encoding='utf-8-sig')))
+    assert len(raw)==4608 and len(set((r['run'],r['frame']) for r in raw))==4608
+    for g in 'ABCDEF':
+        v=[r for r in raw if r['group']==g];assert len(v)==768
+        us=[int(r['ticks'])*1e6/freq for r in v]
+        alloc=[int(r['allocated']) for r in v]
+        medians=[st.median(us[i:i+128]) for i in range(0,len(us),128)]
+        print(g,'median',round(st.median(us),3),'P95',round(st.quantiles(us,n=100,method='inclusive')[94],3),'pass median range',round(min(medians),3),round(max(medians),3),'alloc B',min(alloc),max(alloc),'sum',sum(alloc))
+

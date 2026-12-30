@@ -1,0 +1,52 @@
+{
+  "vendor": "Microsoft Corporation",
+  "renderer": "GDI Generic",
+  "version": "1.1.0",
+  "rgb_bits": [
+    8,
+    8,
+    8
+  ],
+  "alpha_bits": 0,
+  "depth_bits": 32,
+  "width": 640,
+  "height": 360,
+  "blend_src": 770,
+  "blend_dst": 771,
+  "dither": 0,
+  "scissor": 0,
+  "alpha_test": 0,
+  "pack_alignment": 1,
+  "wider_marker_check": {
+    "pixels": 1,
+    "examples": [
+      {
+        "x": 278,
+        "y": 150,
+        "before": [
+          127,
+          0,
+          0
+        ],
+        "after": [
+          63,
+          127,
+          0
+        ]
+      }
+    ]
+  },
+  "sweeps": [
+    "ABCDEFGHIJKLM",
+    "MLKJIHGFEDCBA"
+  ],
+  "identical_sweeps": true,
+  "different_rgb_pixels": {
+    "AD": 0,
+    "EF": 0,
+    "HI": 20158,
+    "JK": 20158,
+    "AL": 3840,
+    "DM": 0
+  }
+}

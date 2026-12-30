@@ -1,0 +1,61 @@
+"""Compare three rules for accepting configuration data across two archived runs.
+
+Uses only Python's standard library. Cases are labeled from the controlled
+inputs in replay.py and variations.py, independently of the validator status.
+"""
+import json
+from pathlib import Path
+
+
+VALID = {"valid", "equal", "third_restored", "third_equal", "delay_limit"}
+INVALID = {
+    "missing", "duplicate", "type", "range", "field", "order", "third_missing",
+    "empty_effects", "third_order", "delay_over", "height_over", "unknown_format",
+}
+
+
+def load_cases(folder):
+    expected = VALID | INVALID
+    rounds = {1: {}, 2: {}}
+    for name in ("observed.jsonl", "variations.jsonl"):
+        lines = (folder / name).read_text(encoding="utf-8-sig").splitlines()
+        for line in lines:
+            row = json.loads(line)
+            run, case = row.pop("run"), row.pop("case")
+            if run not in rounds or case not in expected or case in rounds[run]:
+                raise ValueError(f"unexpected or duplicate record: {name}, {run}, {case}")
+            rounds[run][case] = row
+    for run, cases in rounds.items():
+        if set(cases) != expected:
+            raise ValueError(f"missing in run {run}: {sorted(expected - set(cases))}")
+    if rounds[1] != rounds[2]:
+        raise ValueError("reports differ across runs; check both runs separately")
+    return rounds[1]
+
+
+def compare(cases):
+    decisions = {
+        "file": lambda r: r["jsonWritten"] is True,
+        "generator": lambda r: r["jsonWritten"] is True and r["lubanExit"] == 0,
+        "validator": lambda r: (
+            r["exit"] == 0 and r["status"] == "passed"
+            and r["stage"] == "done" and r["business"] == "passed"
+            and r["lubanExit"] == 0 and r["jsonWritten"] is True and r["errors"] == []
+        ),
+    }
+    for label, allow in decisions.items():
+        accepted = {case for case, row in cases.items() if allow(row)}
+        yield {
+            "rule": label,
+            "validAccepted": len(VALID & accepted),
+            "validHeld": sorted(VALID - accepted),
+            "invalidAccepted": sorted(INVALID & accepted),
+            "invalidHeld": len(INVALID - accepted),
+        }
+
+
+if __name__ == "__main__":
+    records = load_cases(Path(__file__).resolve().parent)
+    for summary in compare(records):
+        print(json.dumps(summary))
+    print(json.dumps({"blocked": sorted(k for k, v in records.items() if v["status"] == "blocked")}))

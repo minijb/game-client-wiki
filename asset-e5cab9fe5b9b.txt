@@ -1,0 +1,2 @@
+{"business": "skipped", "case": "delay_over", "errors": [{"error": "GeneratorFailure"}], "exit": 2, "jsonWritten": true, "lubanExit": 1, "stage": "luban", "status": "blocked"}
+{"business": "skipped", "case": "height_over", "errors": [{"error": "GeneratorFailure"}], "exit": 2, "jsonWritten": true, "lubanExit": 1, "stage": "luban", "status": "blocked"}

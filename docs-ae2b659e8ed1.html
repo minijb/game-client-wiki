@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Unity 资源异步加载与预加载的工作原理 · 客户端手记</title><meta name="description" content="一份资源从服务器上的文件，到成为玩家能够正常使用的游戏对象，需要经历多个阶段。异步加载和预加载分别改变了这些阶段的执行方式与执行时机。">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css?v=9b4a128e0979">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('wiki-theme')||'light'}catch{}</script>
+<script defer src="site.js?v=9b4a128e0979"></script></head>
+<body id="top" data-version="9b4a128e0979"><header><div class="bar wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a>
+<nav aria-label="主导航" id="nav"><a href="index.html" >首页</a><a href="quick.html" >速查区</a><a href="labs.html" >实验区</a><a href="docs.html" aria-current="page">文档区</a><a href="tutorials.html" >教程区</a><a href="interview.html" >面试宝典</a></nav>
+<div class="controls"><button data-search aria-label="搜索知识库"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg></button>
+<button id="theme" aria-label="切换明暗主题"><svg aria-hidden="true" class="lucide lucide-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /> </svg><svg aria-hidden="true" class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg></button>
+<a aria-label="GitHub 仓库" href="https://github.com/minijb/game-client-wiki"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1a11.3 11.3 0 0 0-3.56 22c.57.1.77-.25.77-.55v-2.14c-3.16.69-3.83-1.34-3.83-1.34-.52-1.32-1.26-1.67-1.26-1.67-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.74 2.66 1.24 3.31.94.1-.74.4-1.24.73-1.53-2.52-.29-5.18-1.27-5.18-5.62 0-1.24.45-2.26 1.18-3.05-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.12 1.16a10.7 10.7 0 0 1 5.68 0c2.17-1.47 3.12-1.16 3.12-1.16.62 1.57.23 2.73.12 3.02.73.79 1.17 1.81 1.17 3.05 0 4.36-2.66 5.32-5.2 5.6.41.36.77 1.04.77 2.1v3.18c0 .31.21.66.78.55A11.3 11.3 0 0 0 12 1Z"/></svg></a>
+<button id="menu" aria-label="展开导航" aria-controls="nav" aria-expanded="false"><svg aria-hidden="true" class="lucide lucide-menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /> </svg></button></div></div></header>
+<main class="reader" >
+<aside class="tree"><h3><svg aria-hidden="true" class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /> </svg>知识目录</h3><details ><summary>速查区 <small>29</small></summary><details ><summary>通用</summary><a  href="quick-75cc347dd3dc.html">对象池怎样防止旧回调回收新子弹</a><a  href="quick-6ff393d1b9b7.html">CSV 中如何配置数组、二维数组和自定义结构</a></details><details ><summary>AI 辅助开发</summary><a  href="quick-2c5a6aca5c98.html">如何编写一个可复用的 SKILL.md 文件</a><a  href="quick-4e9145a40210.html">如何将一次 AI 对话整理成可复用的 SOP</a><a  href="quick-a5d147192624.html">如何向 AI 描述一个完整的游戏开发需求</a><a  href="quick-cf2d72699b63.html">什么时候使用 Skill、MCP 或 CLI</a><a  href="quick-3a39fed80f41.html">AI 生成代码后应该检查哪些内容</a></details><details ><summary>CSharp</summary><a  href="quick-b25d047b2711.html">为什么取消 Task.Wait 后原任务仍在运行</a></details><details ><summary>Lua</summary><a  href="quick-f4ba7b78c5a2.html">Lua 遍历表时怎样选择 pairs、ipairs 和数字 for</a></details><details ><summary>Luban</summary><a  href="quick-812bb86e18cc.html">Luban 如何配置自定义类型和跨表引用校验</a></details><details ><summary>OpenGL</summary><a  href="quick-84ed76544ed3.html">OpenGL 半透明特效穿墙或互相遮挡怎么办</a></details><details ><summary>Unity</summary><a  href="quick-6902c1113bfc.html">Unity 大量特效同时播放掉帧怎么办</a><a  href="quick-2d9981d9dabc.html">Unity 对象池清空后内存仍然很高怎么办</a><a  href="quick-263466211ffd.html">Unity 热更文件下载完成为什么仍在跑旧逻辑</a><a  href="quick-0007534ca83c.html">Unity 如何确定资源下载的并发数量</a><a  href="quick-28e293ecd75a.html">Unity 如何让 GM 调试功能只在开发版本中生效</a><a  href="quick-ce4b50892cbb.html">Unity 如何实现资源边下载边加载</a><a  href="quick-6c03d29cd7b9.html">Unity 弱网重连一直停在 Connecting 怎么办</a><a  href="quick-a08a3fa7b73e.html">Unity 微信小游戏首次启动很慢怎么办</a><a  href="quick-836cfe011a6f.html">Unity 为什么在 Instantiate 后赋值时 Awake 已经执行</a><a  href="quick-8cf7a6ef96ae.html">Unity 异步加载 UI 后打开界面仍然卡顿怎么办</a><a  href="quick-445b933e12e0.html">Unity ECS 哪些操作会引起结构变化</a><a  href="quick-babb159a5118.html">Unity ECS 如何使用 ECB 延迟创建和销毁实体</a><a  href="quick-b425b9b2f88d.html">Unity ECS 如何使用 Enableable Component 切换实体状态</a><a  href="quick-18d2b55fc9af.html">Unity Job 的 Run、Schedule 和 ScheduleParallel 有什么区别</a><a  href="quick-40797ac36d81.html">Unity LoadSceneAsync 为什么停在 0.9</a><a  href="quick-bb551212b44a.html">Unity ObjectPool 的 maxSize 和 defaultCapacity 分别控制什么</a><a  href="quick-1212b1a94bc5.html">Unity ObjectPool 为什么 Clear 后 CountActive 变成负数</a><a  href="quick-59daa0f1afa3.html">Unity ObjectPool 为什么预热多次只创建一个实例</a></details></details><details ><summary>实验区 <small>11</small></summary><a  href="labs-0537e78707d4.html">大量子弹更新中的数据布局、集中更新与 ECS 性能对照</a><a  href="labs-36d8a55885ac.html">异步取消与重连过期结果的时序对照</a><a  href="labs-7eb88c473c42.html">游戏配置自动校验与 AI 工作流的可靠性对照</a><a  href="labs-f5d87f4b985a.html">资源批量下载与流水线加载的性能对照</a><a  href="labs-cd14b3fcd0fc.html">Lua 表遍历对照</a><a  href="labs-239151b0c953.html">OpenGL 透明绘制的颜色与深度对照</a><a  href="labs-97b05ac4ba47.html">SKILL</a><a  href="labs-d688078a4358.html">Unity 对象池预热方式对照</a><a  href="labs-994f6fd49ffc.html">Unity 对象池帧耗时与内存基准</a><a  href="labs-ecdfafce811d.html">Unity 枪口特效播放频率与 Overdraw 性能对照</a><a  href="labs-4829a09de129.html">Unity Canvas 动静分离对帧耗时与合批的影响</a></details><details open><summary>文档区 <small>30</small></summary><details open><summary>Unity</summary><a  href="docs-af8fbd6583a0.html">代码热更新的设计原理与运行机制</a><a  href="docs-25011d48bc17.html">游戏启动时间优化与关键路径分析</a><a  href="docs-1a6c3ec7819e.html">游戏热更新系统的整体架构与发布流程</a><a  href="docs-68b0e6702ae2.html">游戏资源下载与加载调度系统的设计与实现</a><a  href="docs-b8a8a9dc01dd.html">资源热更新的设计原理与生命周期管理</a><a  href="docs-f979b83ab3aa.html">Spine 的渲染机制与资源生命周期管理</a><a  href="docs-ad8de872f1c4.html">UGUI 的渲染重建机制与性能优化</a><a  href="docs-a4b949f66ef3.html">Unity 对象池的实例管理与资源释放</a><a  href="docs-afa06656cd72.html">Unity 对象的生命周期与初始化机制</a><a  href="docs-4a256c70cf41.html">Unity 透明渲染与 Overdraw 的原理及特效优化</a><a  href="docs-90ab6ce4e0df.html">Unity 微信小游戏的启动流程与运行机制</a><a  href="docs-110497057923.html">Unity 游戏开发中的 GM 工具与策划可视化编辑器</a><a  href="docs-50f1ff4563a5.html">Unity 游戏渲染中的 CPU 与 GPU 性能瓶颈</a><a aria-current="page" href="docs-ae2b659e8ed1.html">Unity 资源异步加载与预加载的工作原理</a><a  href="docs-2f218d0c1931.html">Unity ECS 大规模子弹系统的设计与实现</a><a  href="docs-03b6813db385.html">Unity ECS 的设计原理与实体数据管理</a><a  href="docs-400f1989b6bb.html">Unity Job System 与 Burst 的运行原理及性能优化</a></details><details ><summary>通用</summary><a  href="docs-0dfdd3f577bd.html">对象池的设计原理与生命周期管理</a><a  href="docs-e2e302a4cb4e.html">面向数据设计与 CPU 缓存的工作原理</a><a  href="docs-d2445ffcb495.html">游戏框架的设计原理与生命周期管理</a><a  href="docs-c69655c85faf.html">游戏配置表系统的设计原理与数据驱动开发</a><a  href="docs-acb56fb65983.html">重连状态机的设计原理与连接生命周期管理</a></details><details ><summary>AI 辅助开发</summary><a  href="docs-9d4f1689f881.html">AI 辅助游戏开发的工作原理与实践</a><a  href="docs-40a4d6cc3599.html">AI 开发工作流中的 SOP 与工具化设计</a><a  href="docs-051d2973bc15.html">AI 生成代码的质量验证与开发效率评估</a><a  href="docs-fee043539d66.html">Prompt、AGENTS.md、Skill、MCP 与 CLI 的工作原理及应用</a></details><details ><summary>Lua</summary><a  href="docs-5eae635f5cfe.html">Lua Table 的遍历机制与数据组织</a></details><details ><summary>Luban</summary><a  href="docs-def30e888631.html">Luban 配置系统的工作原理与完整接入流程</a></details><details ><summary>OpenGL</summary><a  href="docs-cab4113d2871.html">OpenGL 透明绘制中的深度测试、深度写入与颜色混合</a></details><details ><summary>xLua</summary><a  href="docs-9e65e873d95a.html">xLua 的对象桥接与引用回收机制</a></details></details><a href="tutorials.html">教程区 · 55 个系列</a><a  href="interview.html">面试宝典</a><a  href="terms.html">领域与标签</a></aside>
+<div class="paper"><div class="crumb"><a href="index.html">首页</a> / <a href="docs.html">文档区</a> / Unity</div>
+<h1>Unity 资源异步加载与预加载的工作原理</h1><div class="metadata"><time>更新于 2026-12-29</time><button class="chip" data-filter="资源管理">资源管理</button><button class="chip" data-filter="异步">异步</button><button class="chip" data-filter="性能分析">性能分析</button><button class="chip" data-filter="生命周期">生命周期</button></div>
+
+<details class="mobile-index"><summary>知识目录与本页章节</summary><div class="tree"><details ><summary>速查区 <small>29</small></summary><details ><summary>通用</summary><a  href="quick-75cc347dd3dc.html">对象池怎样防止旧回调回收新子弹</a><a  href="quick-6ff393d1b9b7.html">CSV 中如何配置数组、二维数组和自定义结构</a></details><details ><summary>AI 辅助开发</summary><a  href="quick-2c5a6aca5c98.html">如何编写一个可复用的 SKILL.md 文件</a><a  href="quick-4e9145a40210.html">如何将一次 AI 对话整理成可复用的 SOP</a><a  href="quick-a5d147192624.html">如何向 AI 描述一个完整的游戏开发需求</a><a  href="quick-cf2d72699b63.html">什么时候使用 Skill、MCP 或 CLI</a><a  href="quick-3a39fed80f41.html">AI 生成代码后应该检查哪些内容</a></details><details ><summary>CSharp</summary><a  href="quick-b25d047b2711.html">为什么取消 Task.Wait 后原任务仍在运行</a></details><details ><summary>Lua</summary><a  href="quick-f4ba7b78c5a2.html">Lua 遍历表时怎样选择 pairs、ipairs 和数字 for</a></details><details ><summary>Luban</summary><a  href="quick-812bb86e18cc.html">Luban 如何配置自定义类型和跨表引用校验</a></details><details ><summary>OpenGL</summary><a  href="quick-84ed76544ed3.html">OpenGL 半透明特效穿墙或互相遮挡怎么办</a></details><details ><summary>Unity</summary><a  href="quick-6902c1113bfc.html">Unity 大量特效同时播放掉帧怎么办</a><a  href="quick-2d9981d9dabc.html">Unity 对象池清空后内存仍然很高怎么办</a><a  href="quick-263466211ffd.html">Unity 热更文件下载完成为什么仍在跑旧逻辑</a><a  href="quick-0007534ca83c.html">Unity 如何确定资源下载的并发数量</a><a  href="quick-28e293ecd75a.html">Unity 如何让 GM 调试功能只在开发版本中生效</a><a  href="quick-ce4b50892cbb.html">Unity 如何实现资源边下载边加载</a><a  href="quick-6c03d29cd7b9.html">Unity 弱网重连一直停在 Connecting 怎么办</a><a  href="quick-a08a3fa7b73e.html">Unity 微信小游戏首次启动很慢怎么办</a><a  href="quick-836cfe011a6f.html">Unity 为什么在 Instantiate 后赋值时 Awake 已经执行</a><a  href="quick-8cf7a6ef96ae.html">Unity 异步加载 UI 后打开界面仍然卡顿怎么办</a><a  href="quick-445b933e12e0.html">Unity ECS 哪些操作会引起结构变化</a><a  href="quick-babb159a5118.html">Unity ECS 如何使用 ECB 延迟创建和销毁实体</a><a  href="quick-b425b9b2f88d.html">Unity ECS 如何使用 Enableable Component 切换实体状态</a><a  href="quick-18d2b55fc9af.html">Unity Job 的 Run、Schedule 和 ScheduleParallel 有什么区别</a><a  href="quick-40797ac36d81.html">Unity LoadSceneAsync 为什么停在 0.9</a><a  href="quick-bb551212b44a.html">Unity ObjectPool 的 maxSize 和 defaultCapacity 分别控制什么</a><a  href="quick-1212b1a94bc5.html">Unity ObjectPool 为什么 Clear 后 CountActive 变成负数</a><a  href="quick-59daa0f1afa3.html">Unity ObjectPool 为什么预热多次只创建一个实例</a></details></details><details ><summary>实验区 <small>11</small></summary><a  href="labs-0537e78707d4.html">大量子弹更新中的数据布局、集中更新与 ECS 性能对照</a><a  href="labs-36d8a55885ac.html">异步取消与重连过期结果的时序对照</a><a  href="labs-7eb88c473c42.html">游戏配置自动校验与 AI 工作流的可靠性对照</a><a  href="labs-f5d87f4b985a.html">资源批量下载与流水线加载的性能对照</a><a  href="labs-cd14b3fcd0fc.html">Lua 表遍历对照</a><a  href="labs-239151b0c953.html">OpenGL 透明绘制的颜色与深度对照</a><a  href="labs-97b05ac4ba47.html">SKILL</a><a  href="labs-d688078a4358.html">Unity 对象池预热方式对照</a><a  href="labs-994f6fd49ffc.html">Unity 对象池帧耗时与内存基准</a><a  href="labs-ecdfafce811d.html">Unity 枪口特效播放频率与 Overdraw 性能对照</a><a  href="labs-4829a09de129.html">Unity Canvas 动静分离对帧耗时与合批的影响</a></details><details open><summary>文档区 <small>30</small></summary><details open><summary>Unity</summary><a  href="docs-af8fbd6583a0.html">代码热更新的设计原理与运行机制</a><a  href="docs-25011d48bc17.html">游戏启动时间优化与关键路径分析</a><a  href="docs-1a6c3ec7819e.html">游戏热更新系统的整体架构与发布流程</a><a  href="docs-68b0e6702ae2.html">游戏资源下载与加载调度系统的设计与实现</a><a  href="docs-b8a8a9dc01dd.html">资源热更新的设计原理与生命周期管理</a><a  href="docs-f979b83ab3aa.html">Spine 的渲染机制与资源生命周期管理</a><a  href="docs-ad8de872f1c4.html">UGUI 的渲染重建机制与性能优化</a><a  href="docs-a4b949f66ef3.html">Unity 对象池的实例管理与资源释放</a><a  href="docs-afa06656cd72.html">Unity 对象的生命周期与初始化机制</a><a  href="docs-4a256c70cf41.html">Unity 透明渲染与 Overdraw 的原理及特效优化</a><a  href="docs-90ab6ce4e0df.html">Unity 微信小游戏的启动流程与运行机制</a><a  href="docs-110497057923.html">Unity 游戏开发中的 GM 工具与策划可视化编辑器</a><a  href="docs-50f1ff4563a5.html">Unity 游戏渲染中的 CPU 与 GPU 性能瓶颈</a><a aria-current="page" href="docs-ae2b659e8ed1.html">Unity 资源异步加载与预加载的工作原理</a><a  href="docs-2f218d0c1931.html">Unity ECS 大规模子弹系统的设计与实现</a><a  href="docs-03b6813db385.html">Unity ECS 的设计原理与实体数据管理</a><a  href="docs-400f1989b6bb.html">Unity Job System 与 Burst 的运行原理及性能优化</a></details><details ><summary>通用</summary><a  href="docs-0dfdd3f577bd.html">对象池的设计原理与生命周期管理</a><a  href="docs-e2e302a4cb4e.html">面向数据设计与 CPU 缓存的工作原理</a><a  href="docs-d2445ffcb495.html">游戏框架的设计原理与生命周期管理</a><a  href="docs-c69655c85faf.html">游戏配置表系统的设计原理与数据驱动开发</a><a  href="docs-acb56fb65983.html">重连状态机的设计原理与连接生命周期管理</a></details><details ><summary>AI 辅助开发</summary><a  href="docs-9d4f1689f881.html">AI 辅助游戏开发的工作原理与实践</a><a  href="docs-40a4d6cc3599.html">AI 开发工作流中的 SOP 与工具化设计</a><a  href="docs-051d2973bc15.html">AI 生成代码的质量验证与开发效率评估</a><a  href="docs-fee043539d66.html">Prompt、AGENTS.md、Skill、MCP 与 CLI 的工作原理及应用</a></details><details ><summary>Lua</summary><a  href="docs-5eae635f5cfe.html">Lua Table 的遍历机制与数据组织</a></details><details ><summary>Luban</summary><a  href="docs-def30e888631.html">Luban 配置系统的工作原理与完整接入流程</a></details><details ><summary>OpenGL</summary><a  href="docs-cab4113d2871.html">OpenGL 透明绘制中的深度测试、深度写入与颜色混合</a></details><details ><summary>xLua</summary><a  href="docs-9e65e873d95a.html">xLua 的对象桥接与引用回收机制</a></details></details><a href="tutorials.html">教程区 · 55 个系列</a><a  href="interview.html">面试宝典</a><a  href="terms.html">领域与标签</a></div><a class="level2" href="#%E5%9F%BA%E7%A1%80%E5%8E%9F%E7%90%86">基础原理</a><a class="level3" href="#%E4%B8%80%E4%BB%BD%E8%A7%92%E8%89%B2%E8%B5%84%E6%BA%90%E7%BB%8F%E5%8E%86%E4%BA%86%E5%93%AA%E4%BA%9B%E7%8A%B6%E6%80%81">一份角色资源经历了哪些状态</a><a class="level3" href="#unity-%E5%BC%82%E6%AD%A5%E5%8A%A0%E8%BD%BD%E7%9A%84%E5%BA%95%E5%B1%82%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86">Unity 异步加载的底层工作原理</a><a class="level3" href="#assetbundle-%E4%B8%8E-yooasset-%E6%80%8E%E6%A0%B7%E5%AE%8C%E6%88%90%E4%B8%80%E6%AC%A1%E5%BC%82%E6%AD%A5%E5%8A%A0%E8%BD%BD">AssetBundle 与 YooAsset 怎样完成一次异步加载</a><a class="level3" href="#%E9%A2%84%E5%8A%A0%E8%BD%BD%E7%9A%84%E8%AE%BE%E8%AE%A1%E5%8E%9F%E7%90%86">预加载的设计原理</a><a class="level2" href="#%E8%BF%99%E4%B8%AA%E5%8E%9F%E7%90%86%E5%8F%AF%E4%BB%A5%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98">这个原理可以解决什么问题</a><a class="level3" href="#%E6%96%87%E4%BB%B6%E4%B8%8B%E8%BD%BD%E5%AE%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%98%E8%A6%81%E5%8A%A0%E8%BD%BD">文件下载完为什么还要加载</a><a class="level3" href="#%E4%B8%BB%E5%8C%85%E5%85%88%E5%88%B0%E6%97%B6%E8%83%BD%E5%81%9A%E5%93%AA%E4%BA%9B%E4%BA%8B">主包先到时能做哪些事</a><a class="level3" href="#%E5%BC%82%E6%AD%A5%E5%8A%A0%E8%BD%BD%E5%AE%8C%E6%88%90%E6%97%B6%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%98%E4%BC%9A%E5%8D%A1%E4%B8%80%E5%B8%A7">异步加载完成时为什么还会卡一帧</a><a class="level3" href="#%E5%AF%B9%E8%B1%A1%E5%B7%B2%E7%BB%8F%E9%A2%84%E5%AE%9E%E4%BE%8B%E5%8C%96%E4%B8%BA%E4%BB%80%E4%B9%88%E7%AC%AC%E4%B8%80%E6%AC%A1%E6%BF%80%E6%B4%BB%E4%BB%8D%E7%84%B6%E5%8D%A1%E9%A1%BF">对象已经预实例化，为什么第一次激活仍然卡顿</a><a class="level3" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E7%AC%AC%E4%B8%80%E6%AC%A1%E9%87%8A%E6%94%BE%E6%8A%80%E8%83%BD%E5%8D%A1%E9%A1%BF%E7%AC%AC%E4%BA%8C%E6%AC%A1%E6%AD%A3%E5%B8%B8">为什么第一次释放技能卡顿，第二次正常</a><a class="level3" href="#%E5%BC%82%E6%AD%A5%E5%8A%A0%E8%BD%BD%E5%9C%BA%E6%99%AF%E4%B8%BA%E4%BB%80%E4%B9%88%E5%81%9C%E5%9C%A8-09">异步加载场景为什么停在 0.9</a><a class="level3" href="#%E6%80%8E%E6%A0%B7%E6%8C%89%E9%A6%96%E6%AC%A1%E4%BD%BF%E7%94%A8%E6%97%B6%E9%97%B4%E5%AE%89%E6%8E%92%E8%B5%84%E6%BA%90">怎样按首次使用时间安排资源</a><a class="level3" href="#%E9%A2%84%E5%8A%A0%E8%BD%BD%E6%80%8E%E6%A0%B7%E6%8E%A7%E5%88%B6%E5%86%85%E5%AD%98%E5%B3%B0%E5%80%BC">预加载怎样控制内存峰值</a><a class="level3" href="#%E6%80%8E%E6%A0%B7%E9%AA%8C%E8%AF%81%E4%B8%80%E6%AC%A1%E9%A2%84%E5%8A%A0%E8%BD%BD%E4%BC%98%E5%8C%96%E6%98%AF%E5%90%A6%E7%9C%9F%E6%AD%A3%E6%9C%89%E6%95%88">怎样验证一次预加载优化是否真正有效</a><a class="level2" href="#%E5%8F%AF%E6%8B%93%E5%B1%95%E9%A1%B9">可拓展项</a></details>
+<article><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>开发一款射击游戏时，玩家进入战斗可能遇到几种看似矛盾的现象。</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>资源下载进度已经达到 100%，仍然需要等待几秒才能进入游戏。</li>
+<li><span class="list-bullet"></span>使用 <code>LoadAssetAsync</code> 异步加载怪物，加载完成时画面突然卡住。</li>
+<li><span class="list-bullet"></span>已经通过对象池提前创建了子弹，第一次开火仍然出现明显卡顿。</li>
+<li><span class="list-bullet"></span>为了解决卡顿提前加载了大量资源，结果游戏的内存占用大幅增加。</li>
+</ul></div>
+<div class="el-p"><p><strong>一份资源从服务器上的文件，到成为玩家能够正常使用的游戏对象，需要经历多个阶段。异步加载和预加载分别改变了这些阶段的执行方式与执行时机。</strong></p></div>
+<div class="el-p"><p>排查时，从玩家第一次开火向前看，找到那一刻还没完成的工作。再判断哪些工作可以提前，哪些可以并行，哪些必须留在主线程，以及这样做需要多少额外内存。</p></div>
+<div class="el-p"><p>本文以 Unity 2022.3、AssetBundle 和 YooAsset 2.3.x 为主要讨论环境。涉及 WebGL、微信小游戏时单独说明平台差异。</p></div>
+<div class="el-h2"><h2 id="基础原理" data-heading="基础原理">基础原理</h2></div>
+<div class="el-h3"><h3 id="一份角色资源经历了哪些状态" data-heading="一份角色资源经历了哪些状态">一份角色资源经历了哪些状态</h3></div>
+<div class="el-p"><p>假设美术制作了一个角色预制体 <code>Hero.prefab</code>，包含模型、材质、贴图、动画、碰撞体和若干业务脚本。经过资源构建，它被打入 AssetBundle，随后发布到资源服务器。</p></div>
+<div class="el-p"><p>玩家进入游戏时，客户端需要将这些内容重新组织成能够运行的角色。</p></div>
+<div class="el-p"><p><strong>图一　从资源文件到可操作的游戏对象</strong></p></div>
+<div class="el-pre"><figure class="diagram"><figcaption>流程图<button type="button" data-zoom="" hidden="">放大查看</button></figcaption><div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 525.5149999999999 403.4" width="525.5149999999999" height="403.4" role="img" aria-label="流程图">
+
+<defs>
+  <marker id="diagram-0-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round"></polygon>
+  </marker>
+  <marker id="diagram-0-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round"></polygon>
+  </marker>
+</defs>
+<polyline class="edge" data-from="F" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="137.75099999999998,52.900000000000006 137.751,82.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-arrowhead)"></polyline>
+<polyline class="edge" data-from="D" data-to="P" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="384.79999999999995,119.80000000000001 384.79999999999995,134.8 261.27549999999997,134.8 261.27549999999997,149.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-arrowhead)"></polyline>
+<polyline class="edge" data-from="B" data-to="P" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="137.751,119.80000000000001 137.751,134.8 261.27549999999997,134.8 261.27549999999997,149.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-arrowhead)"></polyline>
+<polyline class="edge" data-from="P" data-to="A" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="261.27549999999997,186.70000000000002 261.27549999999997,201.70000000000002 140.71499999999997,201.70000000000002 140.71499999999997,216.70000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-arrowhead)"></polyline>
+<polyline class="edge" data-from="P" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="261.27549999999997,186.70000000000002 261.27549999999997,201.70000000000002 381.83599999999996,201.70000000000002 381.83599999999996,216.70000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-arrowhead)"></polyline>
+<polyline class="edge" data-from="A" data-to="I" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="140.71499999999997,253.60000000000002 140.71499999999997,283.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-arrowhead)"></polyline>
+<polyline class="edge" data-from="I" data-to="R" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="140.71499999999997,320.5 140.715,350.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-0-arrowhead)"></polyline>
+<g class="node" data-id="F" data-label="文件可读 · Hero.bundle" data-shape="rectangle">
+  <rect x="44.899" y="16" width="185.70399999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="137.75099999999998" y="34.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">文件可读 · Hero.bundle</text>
+</g>
+<g class="node" data-id="B" data-label="包已打开 · AssetBundle" data-shape="rectangle">
+  <rect x="43.41700000000003" y="82.9" width="188.66799999999995" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="137.751" y="101.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">包已打开 · AssetBundle</text>
+</g>
+<g class="node" data-id="D" data-label="材质、贴图、动画依赖包已打开" data-shape="rectangle">
+  <rect x="260.085" y="82.9" width="249.42999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="384.79999999999995" y="101.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">材质、贴图、动画依赖包已打开</text>
+</g>
+<g class="node" data-id="P" data-label="角色资源已加载 · Hero.prefab" data-shape="rectangle">
+  <rect x="146.93449999999999" y="149.8" width="228.68199999999996" height="36.900000000000006" rx="0" ry="0" fill="#DBEAFE" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="261.27549999999997" y="168.25" text-anchor="middle" font-size="13" font-weight="500" fill="#172554" dy="4.55">角色资源已加载 · Hero.prefab</text>
+</g>
+<g class="node" data-id="A" data-label="角色 A · 独立生命值与位置" data-shape="rectangle">
+  <rect x="34.154499999999985" y="216.70000000000002" width="213.12099999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="140.71499999999997" y="235.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">角色 A · 独立生命值与位置</text>
+</g>
+<g class="node" data-id="C" data-label="角色 B · 独立生命值与位置" data-shape="rectangle">
+  <rect x="275.27549999999997" y="216.70000000000002" width="213.12099999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="381.83599999999996" y="235.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">角色 B · 独立生命值与位置</text>
+</g>
+<g class="node" data-id="I" data-label="绑定武器、启用组件、接入输入" data-shape="rectangle">
+  <rect x="16" y="283.6" width="249.42999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="140.71499999999997" y="302.05" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">绑定武器、启用组件、接入输入</text>
+</g>
+<g class="node" data-id="R" data-label="移动和开火均有正确反馈" data-shape="rectangle">
+  <rect x="38.23000000000002" y="350.5" width="204.96999999999997" height="36.900000000000006" rx="0" ry="0" fill="#DCFCE7" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="140.715" y="368.95" text-anchor="middle" font-size="13" font-weight="500" fill="#14532D" dy="4.55">移动和开火均有正确反馈</text>
+</g>
+</svg></div></figure></div>
+<div class="el-h4"><h4 id="第一阶段取得资源文件" data-heading="第一阶段，取得资源文件">第一阶段，取得资源文件</h4></div>
+<div class="el-p"><p>客户端根据资源版本和清单，确定需要使用哪一份 <code>Hero.bundle</code>。</p></div>
+<div class="el-p"><p>如果本地已经存在符合当前版本要求的文件，可以直接复用。否则，需要从远端取得文件并完成必要校验。</p></div>
+<div class="el-p"><p>此时客户端拥有了资源数据，但还没有获得可以实例化的角色预制体。这一阶段可能涉及网络传输、文件读写、缓存查询和数据校验。</p></div>
+<div class="el-h4"><h4 id="第二阶段打开-assetbundle" data-heading="第二阶段，打开 AssetBundle">第二阶段，打开 AssetBundle</h4></div>
+<div class="el-p"><p>Unity 需要识别资源包的组织方式，读取包内资源信息，为后续加载建立访问条件。不同压缩方式会影响这一阶段的工作量。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>存储方式</th><th>典型读取方式</th><th>主要特点</th></tr></thead><tbody><tr><td>未压缩</td><td>可以直接读取文件中的数据</td><td>文件通常较大，减少解压工作</td></tr><tr><td>LZ4</td><td>按数据块进行解压</td><td>适合按需读取</td></tr><tr><td>LZMA</td><td>通过 <code>LoadFromFileAsync</code> 加载时需要解压到内存</td><td>压缩率通常较高，需要关注解压时间与临时内存</td></tr></tbody></table></div></div>
+<div class="el-p"><p>打开 AssetBundle 后，即使包内包含一百个预制体，也不意味着这一百个预制体都已经成为内存中可直接使用的资源对象。</p></div>
+<div class="el-p"><p>参考 <a href="https://docs.unity3d.com/2022.3/Documentation/ScriptReference/AssetBundle.LoadFromFileAsync.html" class="external external-link">AssetBundle.LoadFromFileAsync</a>。</p></div>
+<div class="el-h4"><h4 id="第三阶段加载资源对象" data-heading="第三阶段，加载资源对象">第三阶段，加载资源对象</h4></div>
+<div class="el-p"><p>当业务请求 <code>Hero.prefab</code> 时，Unity 需要根据资源包中的数据，恢复运行时能够识别和使用的对象。这个过程涉及<strong>反序列化</strong>。</p></div>
+<div class="el-p"><p>例如，一个角色预制体在编辑器中可能具有以下结构。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>Hero</span></span>
+<span data-line=""><span>├── Transform</span></span>
+<span data-line=""><span>├── Animator</span></span>
+<span data-line=""><span>├── CapsuleCollider</span></span>
+<span data-line=""><span>├── HeroController</span></span>
+<span data-line=""><span>├── WeaponPoint</span></span>
+<span data-line=""><span>└── Model</span></span>
+<span data-line=""><span>    └── SkinnedMeshRenderer</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>构建时，Unity 会保存对象的组成、属性以及资源之间的引用关系。加载时，需要根据这些数据恢复资源对象及其引用关系，使引擎能够访问相应的模型、材质、动画等内容。</p></div>
+<div class="el-p"><p>此时获得的是可以用于创建角色的 Prefab 资源。场景中仍然可以一个角色都没有。</p></div>
+<div class="el-h4"><h4 id="第四阶段实例化游戏对象" data-heading="第四阶段，实例化游戏对象">第四阶段，实例化游戏对象</h4></div>
+<div class="el-p"><p>业务调用 <code>Instantiate</code>，根据 Prefab 创建独立的游戏对象。同一个角色预制体可以创建多个实例。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>                   Hero.prefab</span></span>
+<span data-line=""><span>                        │</span></span>
+<span data-line=""><span>          ┌─────────────┼─────────────┐</span></span>
+<span data-line=""><span>          ↓             ↓             ↓</span></span>
+<span data-line=""><span>        Hero A        Hero B        Hero C</span></span>
+<span data-line=""> </span>
+<span data-line=""><span>        HP 100        HP 80         HP 50</span></span>
+<span data-line=""><span>        位置 A         位置 B         位置 C</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>三个角色通常可以共享 Mesh、Texture、AnimationClip 等资源，但各自拥有独立的 Transform、组件实例和业务状态。</p></div>
+<div class="el-p"><p>因此，加载一份怪物 Prefab 和根据这份 Prefab 创建五百只怪物，成本可能相差很大。即使资源已经全部加载完成，创建大量游戏对象仍然可能产生明显的 CPU 和内存开销。</p></div>
+<div class="el-h4"><h4 id="第五阶段激活与初始化" data-heading="第五阶段，激活与初始化">第五阶段，激活与初始化</h4></div>
+<div class="el-p"><p>角色实例创建后，还需要完成游戏运行所需要的工作。</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>初始化角色属性，读取当前装备配置。</li>
+<li><span class="list-bullet"></span>创建或绑定武器，初始化动画状态。</li>
+<li><span class="list-bullet"></span>注册战斗事件，绑定输入系统，建立角色与界面的关联。</li>
+</ul></div>
+<div class="el-p"><p>其中部分工作可能发生在 <code>Awake</code>、<code>OnEnable</code>、<code>Start</code> 中，另外一部分可能由项目自己的 <code>Init</code>、<code>Bind</code> 等方法完成。</p></div>
+<div class="el-p"><p>实例化和初始化在时间上可能存在重叠。创建处于激活层级中的对象时，部分生命周期回调可以在 <code>Instantiate</code> 返回前执行。</p></div>
+<div class="el-h4"><h4 id="第六阶段首次使用与渲染" data-heading="第六阶段，首次使用与渲染">第六阶段，首次使用与渲染</h4></div>
+<div class="el-p"><p>当角色真正出现在镜头前，或者玩家第一次释放技能时，还有可能发生此前没有执行过的工作。例如纹理和网格数据上传、Shader 变体首次使用、粒子系统首次播放以及界面首次布局。</p></div>
+<div class="el-p"><p>这些工作与资源类型、构建设置、图形 API 和设备有关。因此，资源加载完成、对象创建完成以及玩家第一次正常看到效果，应当分别记录。</p></div>
+<div class="el-p"><p>参考 <a href="https://docs.unity3d.com/2022.3/Documentation/Manual/LoadingTextureandMeshData.html" class="external external-link">Unity 纹理与网格数据加载机制</a>。</p></div>
+<div class="el-h4"><h4 id="六个阶段的区别" data-heading="六个阶段的区别">六个阶段的区别</h4></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>阶段</th><th>当前获得的内容</th><th>仍然需要完成的工作</th></tr></thead><tbody><tr><td>取得文件</td><td>可读取的资源数据</td><td>打开资源包</td></tr><tr><td>打开资源包</td><td>AssetBundle</td><td>加载具体资源</td></tr><tr><td>加载资源</td><td>Prefab、Texture、Mesh 等</td><td>创建场景实例</td></tr><tr><td>实例化</td><td>GameObject 和组件</td><td>完成必要初始化</td></tr><tr><td>激活与初始化</td><td>具备业务运行条件的对象</td><td>首次实际使用</td></tr><tr><td>首次使用</td><td>玩家可以观察到的实际效果</td><td>后续持续运行</td></tr></tbody></table></div></div>
+<div class="el-p"><p>这六个阶段按工作职责划分。具体实现可能合并其中的步骤，或者允许部分工作重叠。</p></div>
+<div class="el-h3"><h3 id="unity-异步加载的底层工作原理" data-heading="Unity 异步加载的底层工作原理">Unity 异步加载的底层工作原理</h3></div>
+<div class="el-h4"><h4 id="同步加载为什么容易造成卡顿" data-heading="同步加载为什么容易造成卡顿">同步加载为什么容易造成卡顿</h4></div>
+<div class="el-p"><p>游戏运行时，主线程需要不断处理输入、脚本更新、动画、界面以及渲染相关工作。</p></div>
+<div class="el-p"><p>假设游戏目标为 60 FPS，那么平均每帧可用的时间约为 <code>1000 ÷ 60 ≈ 16.67 ms</code>。</p></div>
+<div class="el-p"><p>如果当前帧已有 10 ms 的正常游戏逻辑，又同步执行了一次耗时 30 ms 的资源加载，那么这一帧的主线程工作时间就可能达到 40 ms。玩家看到的现象就是画面停顿。</p></div>
+<div class="el-p"><p>同步加载时，调用代码需要等待相应工作完成，才能继续执行后续逻辑。</p></div>
+<div class="el-h4"><h4 id="异步加载怎样改善这个过程" data-heading="异步加载怎样改善这个过程">异步加载怎样改善这个过程</h4></div>
+<div class="el-p"><p>异步加载允许调用方先提交请求，在等待结果期间继续执行其他工作。</p></div>
+<div class="el-p"><p>在支持后台加载线程的平台上，Unity 可以将部分数据读取和反序列化工作安排到后台执行，随后再完成必要的主线程整合。</p></div>
+<div class="el-p"><p><strong>图二　同步加载与异步加载的执行过程</strong></p></div>
+<div class="el-pre"><figure class="diagram"><figcaption>时序图<button type="button" data-zoom="" hidden="">放大查看</button></figcaption><div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 395.47499999999997 724" width="395.47499999999997" height="724" role="img" aria-label="时序图">
+
+<defs>
+  <marker id="diagram-1-seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)"></polygon>
+  </marker>
+  <marker id="diagram-1-seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="var(--_arrow)" stroke-width="1"></polyline>
+  </marker>
+</defs>
+<g class="block" data-type="par" data-label="可重叠的工作">
+  <rect x="30" y="310" width="261.28" height="154" rx="0" ry="0" fill="none" stroke="var(--_node-stroke)" stroke-width="1"></rect>
+  <rect x="30" y="310" width="123.91000000000001" height="18" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1"></rect>
+  <text x="36" y="319" font-size="11" font-weight="600" fill="var(--_text-sec)" dy="3.8499999999999996">par [可重叠的工作]</text>
+  <line x1="30" y1="416" x2="291.28" y2="416" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4"></line>
+</g>
+<g class="block" data-type="alt" data-label="同步调用">
+  <rect x="30" y="78" width="261.28" height="566" rx="0" ry="0" fill="none" stroke="var(--_node-stroke)" stroke-width="1"></rect>
+  <rect x="30" y="78" width="90.91" height="18" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1"></rect>
+  <text x="36" y="87" font-size="11" font-weight="600" fill="var(--_text-sec)" dy="3.8499999999999996">alt [同步调用]</text>
+  <line x1="30" y1="254" x2="291.28" y2="254" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4"></line>
+  <text x="38" y="268" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">[异步请求]</text>
+</g>
+<line class="lifeline" data-actor="M" x1="94.025" y1="70" x2="94.025" y2="694" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4"></line>
+<line class="lifeline" data-actor="L" x1="234.665" y1="70" x2="234.665" y2="694" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4"></line>
+<g class="message" data-from="M" data-to="M" data-label="等到资源可用才返回" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="94.025,118 124.025,118 124.025,138 94.025,138" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-seq-arrow)"></polyline>
+  <text x="132.025" y="128" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">等到资源可用才返回</text>
+</g>
+<g class="message" data-from="M" data-to="M" data-label="创建角色，继续本帧逻辑" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="94.025,188 124.025,188 124.025,208 94.025,208" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-seq-arrow)"></polyline>
+  <text x="132.025" y="198" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">创建角色，继续本帧逻辑</text>
+</g>
+<g class="message" data-from="M" data-to="L" data-label="提交加载请求" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="94.025" y1="282" x2="234.665" y2="282" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-seq-arrow)"></line>
+  <text x="164.345" y="272" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">提交加载请求</text>
+</g>
+<g class="message" data-from="L" data-to="L" data-label="读取、反序列化" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="234.665,350 264.66499999999996,350 264.66499999999996,370 234.665,370" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-seq-arrow)"></polyline>
+  <text x="272.66499999999996" y="360" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">读取、反序列化</text>
+</g>
+<g class="message" data-from="M" data-to="M" data-label="更新画面和输入" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="94.025,444 124.025,444 124.025,464 94.025,464" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-seq-arrow)"></polyline>
+  <text x="132.025" y="454" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">更新画面和输入</text>
+</g>
+<g class="message" data-from="L" data-to="M" data-label="数据可供整合" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="234.665" y1="514" x2="94.025" y2="514" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#diagram-1-seq-arrow)"></line>
+  <text x="164.345" y="504" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">数据可供整合</text>
+</g>
+<g class="message" data-from="M" data-to="M" data-label="整合对象，完成请求" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="94.025,554 124.025,554 124.025,574 94.025,574" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-seq-arrow)"></polyline>
+  <text x="132.025" y="564" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">整合对象，完成请求</text>
+</g>
+<g class="message" data-from="M" data-to="M" data-label="业务决定何时创建角色" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="94.025,624 124.025,624 124.025,644 94.025,644" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-1-seq-arrow)"></polyline>
+  <text x="132.025" y="634" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">业务决定何时创建角色</text>
+</g>
+<g class="actor" data-id="M" data-label="游戏主线程" data-type="participant">
+  <rect x="40.00000000000001" y="30" width="108.05" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1"></rect>
+  <text x="94.025" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">游戏主线程</text>
+</g>
+<g class="actor" data-id="L" data-label="加载线程" data-type="participant">
+  <rect x="188.05" y="30" width="93.22999999999999" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1"></rect>
+  <text x="234.665" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">加载线程</text>
+</g>
+</svg></div></figure></div>
+<div class="el-p"><p>图中省略了引擎内部的任务队列和不同资源类型的特殊处理。</p></div>
+<div class="el-p"><p>异步加载的主要价值，是让等待资源的时间与其他工作发生重叠，并为引擎分配加载工作提供机会。资源本身需要完成的工作依然存在。</p></div>
+<div class="el-h4"><h4 id="为什么后台加载完成后还需要主线程" data-heading="为什么后台加载完成后还需要主线程">为什么后台加载完成后还需要主线程</h4></div>
+<div class="el-p"><p>假设后台已经取得了角色模型的数据，游戏引擎仍然需要把这些数据整合到正在运行的环境中。例如建立对应的引擎资源对象，完成必要的资源关联，以及安排特定资源的图形数据准备。</p></div>
+<div class="el-p"><p>Unity 将其中一部分过程称为 Integration，即对象整合。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>工作</th><th>可能的执行位置</th></tr></thead><tbody><tr><td>文件读取</td><td>后台加载线程或平台提供的异步机制</td></tr><tr><td>数据解压</td><td>取决于压缩方式、API 和平台</td></tr><tr><td>部分反序列化</td><td>支持后台加载的平台可以在后台执行</td></tr><tr><td>资源对象整合</td><td>包含主线程工作</td></tr><tr><td>同步 <code>Instantiate</code></td><td>主线程</td></tr><tr><td>游戏对象生命周期回调</td><td>主线程</td></tr><tr><td>业务数据绑定</td><td>通常由项目主线程执行</td></tr></tbody></table></div></div>
+<div class="el-p"><p>纹理与网格还可能使用 Unity 的异步上传管线，其实际执行方式受到资源导入设置和平台支持情况影响。因此，分析异步加载性能时需要同时观察后台加载和主线程工作。</p></div>
+<div class="el-h4"><h4 id="applicationbackgroundloadingpriority-有什么作用" data-heading="Application.backgroundLoadingPriority 有什么作用">Application.backgroundLoadingPriority 有什么作用</h4></div>
+<div class="el-p"><p>Unity 提供了 <code>Application.backgroundLoadingPriority</code>，用于调整后台加载相关工作的优先级和主线程整合时间分配。</p></div>
+<div class="el-p"><p>Unity 2022.3 官方文档给出的参考值如下。多项受此设置影响的异步操作共享每帧的整合时间。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>优先级</th><th style="text-align:right;">每帧主线程整合时间上限</th></tr></thead><tbody><tr><td><code>ThreadPriority.Low</code></td><td style="text-align:right;">2 ms</td></tr><tr><td><code>ThreadPriority.BelowNormal</code></td><td style="text-align:right;">4 ms</td></tr><tr><td><code>ThreadPriority.Normal</code></td><td style="text-align:right;">10 ms</td></tr><tr><td><code>ThreadPriority.High</code></td><td style="text-align:right;">50 ms</td></tr></tbody></table></div></div>
+<div class="el-p"><p>在加载界面中，可以评估是否允许更多主线程时间用于资源准备。进入战斗后，如果同时还要加载下一关资源，则要优先保护当前游戏的帧率。</p></div>
+<div class="el-p"><p>有三个限制需要注意。</p></div>
+<div class="el-ol"><ol>
+<li>该设置作用于 Unity 对应的后台加载与整合过程，无法自动限制业务代码中的同步实例化循环。</li>
+<li>Unity 2022.3 文档说明该设置在 Editor 中不生效，需要在构建后的 Player 中验证。</li>
+<li>不同平台有各自的支持范围和默认行为。</li>
+</ol></div>
+<div class="el-p"><p>参考 <a href="https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Application-backgroundLoadingPriority.html" class="external external-link">Application.backgroundLoadingPriority</a>。</p></div>
+<div class="el-h4"><h4 id="微信小游戏与普通原生客户端有什么区别" data-heading="微信小游戏与普通原生客户端有什么区别">微信小游戏与普通原生客户端有什么区别</h4></div>
+<div class="el-p"><p>Unity 2022.3 标准 WebGL 构建存在多线程方面的限制。在这一环境中，AssetBundle 下载完成后的解压也可能占用主线程。Unity WebGL 使用适合按需解压的 LZ4 方案，不能直接套用普通原生客户端的 LZMA 加载方式。</p></div>
+<div class="el-p"><p>这意味着，在微信小游戏中，即使网络下载非常快，下载完成后的数据处理也可能成为明显瓶颈。实际项目还需要核对微信转换插件、Unity 或团结引擎版本，以及平台提供的运行时能力。</p></div>
+<div class="el-p"><p>参考 <a href="https://docs.unity3d.com/2022.3/Documentation/Manual/webgl-assetbundles.html" class="external external-link">Unity WebGL AssetBundle 加载限制</a>。</p></div>
+<div class="el-h3"><h3 id="assetbundle-与-yooasset-怎样完成一次异步加载" data-heading="AssetBundle 与 YooAsset 怎样完成一次异步加载">AssetBundle 与 YooAsset 怎样完成一次异步加载</h3></div>
+<div class="el-p"><p>业务通常希望通过一个资源地址取得目标对象，由资源管理框架负责查询清单、处理依赖、复用已有任务和维护资源使用关系。YooAsset 提供了这一层管理能力。</p></div>
+<div class="el-h4"><h4 id="一次角色加载请求的执行过程" data-heading="一次角色加载请求的执行过程">一次角色加载请求的执行过程</h4></div>
+<div class="el-p"><p>假设战斗系统需要加载 <code>Hero.prefab</code>，资源包已经初始化，并且具备可使用的资源清单。</p></div>
+<div class="el-p"><p><strong>图三　YooAsset 与 Unity 之间的加载关系</strong></p></div>
+<div class="el-pre"><figure class="diagram"><figcaption>时序图<button type="button" data-zoom="" hidden="">放大查看</button></figcaption><div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448.70500000000004 540" width="448.70500000000004" height="540" role="img" aria-label="时序图">
+
+<defs>
+  <marker id="diagram-2-seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)"></polygon>
+  </marker>
+  <marker id="diagram-2-seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="var(--_arrow)" stroke-width="1"></polyline>
+  </marker>
+</defs>
+<line class="lifeline" data-actor="G" x1="76.615" y1="70" x2="76.615" y2="510" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4"></line>
+<line class="lifeline" data-actor="Y" x1="216.615" y1="70" x2="216.615" y2="510" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4"></line>
+<line class="lifeline" data-actor="U" x1="356.615" y1="70" x2="356.615" y2="510" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4"></line>
+<g class="message" data-from="G" data-to="Y" data-label="请求 Hero" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="76.615" y1="90" x2="216.615" y2="90" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-seq-arrow)"></line>
+  <text x="146.615" y="80" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">请求 Hero</text>
+</g>
+<g class="message" data-from="Y" data-to="Y" data-label="查清单，查找或创建加载任务" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="216.615,130 246.615,130 246.615,150 216.615,150" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-seq-arrow)"></polyline>
+  <text x="254.615" y="140" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">查清单，查找或创建加载任务</text>
+</g>
+<g class="message" data-from="Y" data-to="G" data-label="返回本次 AssetHandle" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="216.615" y1="200" x2="76.615" y2="200" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#diagram-2-seq-arrow)"></line>
+  <text x="146.615" y="190" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">返回本次 AssetHandle</text>
+</g>
+<g class="message" data-from="Y" data-to="U" data-label="准备主包、依赖包并加载资源" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="216.615" y1="240" x2="356.615" y2="240" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-seq-arrow)"></line>
+  <text x="286.615" y="230" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">准备主包、依赖包并加载资源</text>
+</g>
+<g class="message" data-from="U" data-to="Y" data-label="资源结果" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="356.615" y1="280" x2="216.615" y2="280" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#diagram-2-seq-arrow)"></line>
+  <text x="286.615" y="270" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">资源结果</text>
+</g>
+<g class="message" data-from="Y" data-to="G" data-label="句柄进入完成状态" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="216.615" y1="320" x2="76.615" y2="320" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#diagram-2-seq-arrow)"></line>
+  <text x="146.615" y="310" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">句柄进入完成状态</text>
+</g>
+<g class="message" data-from="G" data-to="G" data-label="检查成功、归属和创建时机" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="76.615,360 106.615,360 106.615,380 76.615,380" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-seq-arrow)"></polyline>
+  <text x="114.615" y="370" font-size="11" text-anchor="start" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">检查成功、归属和创建时机</text>
+</g>
+<g class="message" data-from="G" data-to="U" data-label="按需实例化" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="76.615" y1="430" x2="356.615" y2="430" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-seq-arrow)"></line>
+  <text x="216.615" y="420" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">按需实例化</text>
+</g>
+<g class="message" data-from="G" data-to="Y" data-label="本方不再使用时归还句柄" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="76.615" y1="470" x2="216.615" y2="470" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-2-seq-arrow)"></line>
+  <text x="146.615" y="460" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">本方不再使用时归还句柄</text>
+</g>
+<g class="actor" data-id="G" data-label="战斗系统" data-type="participant">
+  <rect x="30" y="30" width="93.22999999999999" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1"></rect>
+  <text x="76.615" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">战斗系统</text>
+</g>
+<g class="actor" data-id="Y" data-label="YooAsset" data-type="participant">
+  <rect x="170.741" y="30" width="91.748" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1"></rect>
+  <text x="216.615" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">YooAsset</text>
+</g>
+<g class="actor" data-id="U" data-label="Unity" data-type="participant">
+  <rect x="316.615" y="30" width="80" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1"></rect>
+  <text x="356.615" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="var(--_text)" dy="4.55">Unity</text>
+</g>
+</svg></div></figure></div>
+<div class="el-p"><p>图中展示一次需要实际加载资源的典型请求。若资源已经可用，部分步骤可能直接复用已有结果。</p></div>
+<div class="el-p"><p><strong>获得 AssetHandle</strong>，表示业务已经取得本次资源请求的句柄，可以等待、检查和管理这次请求。</p></div>
+<div class="el-p"><p><strong>资源加载成功</strong>，表示通过这份有效句柄可以取得相应的资源对象。</p></div>
+<div class="el-p"><p>两者可能相隔多个游戏帧。收到完成通知时应先检查加载状态，并确认当前战斗仍然需要这个结果，再决定是否创建角色。</p></div>
+<div class="el-h4"><h4 id="为什么多个系统可以加载同一份资源" data-heading="为什么多个系统可以加载同一份资源">为什么多个系统可以加载同一份资源</h4></div>
+<div class="el-p"><p>假设战斗系统和角色展示系统都需要使用 <code>Hero.prefab</code>。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>战斗系统 ───── AssetHandle A ───┐</span></span>
+<span data-line=""><span>                               ├── Provider ── Hero.prefab</span></span>
+<span data-line=""><span>角色展示 ───── AssetHandle B ───┘</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>在 YooAsset 2.3.18 中，同一包裹内满足复用条件的请求可以共享已有的 Provider。</p></div>
+<div class="el-p"><p>Provider 负责维护相应的加载任务与结果。不同业务调用方获得独立的资源句柄，分别管理自己的使用关系。</p></div>
+<div class="el-p"><p>战斗系统退出时，可以释放自己的句柄。角色展示系统仍然需要资源时，应继续保留自己的有效句柄。这一机制能够减少重复加载，也让各个业务模块独立管理资源生命周期。</p></div>
+<div class="el-p"><p>具体实现见<a href="docs-b8a8a9dc01dd.html#yooasset-%E7%9A%84%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD%E4%B8%8E%E9%87%8A%E6%94%BE%E6%BA%90%E7%A0%81" class="internal internal-link alias" data-slug="docs-b8a8a9dc01dd">资源热更新的设计原理与生命周期管理</a>。</p></div>
+<div class="el-h4"><h4 id="加载完成以后谁应该持有资源" data-heading="加载完成以后，谁应该持有资源">加载完成以后，谁应该持有资源</h4></div>
+<div class="el-p"><p>如果战斗系统加载了子弹预制体，随后根据它创建一个对象池，那么对象池在整个使用期间仍然可能依赖这份资源。一种常见设计是由对象池持有相应的加载句柄。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>创建子弹池</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>加载 Bullet.prefab，保留句柄</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>创建并复用子弹实例</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>战斗结束，停止新的借用</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>处理在途实例与闲置实例</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>确认本池已经不依赖该资源</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>释放本池的资源句柄</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>普通的同步克隆不会自动为每一个子弹实例申请独立的 YooAsset 加载句柄。因此，创建了一百颗子弹，也可能只需要由对象池持有一份加载使用权。</p></div>
+<div class="el-p"><p>具体释放边界见<a href="docs-a4b949f66ef3.html#%E5%AF%B9%E8%B1%A1%E6%B1%A0%E4%B8%8E-yooasset-%E5%BA%94%E8%AF%A5%E6%80%8E%E6%A0%B7%E5%85%B1%E5%90%8C%E7%AE%A1%E7%90%86%E8%B5%84%E6%BA%90" class="internal internal-link alias" data-slug="docs-a4b949f66ef3">Unity 对象池的实例管理与资源释放</a>。</p></div>
+<div class="el-p"><p>参考 <a href="https://www.yooasset.com/docs/2.3.x/guide-runtime/ResourceLoad" class="external external-link">YooAsset 2.3.x 资源加载</a>和<a href="https://www.yooasset.com/docs/2.3.x/guide-runtime/ResourceUnload" class="external external-link">资源卸载</a>。</p></div>
+<div class="el-h3"><h3 id="预加载的设计原理" data-heading="预加载的设计原理">预加载的设计原理</h3></div>
+<div class="el-p"><p>预加载的核心思想，是将未来确定需要完成的一部分工作，提前到相对合适的时间执行。</p></div>
+<div class="el-p"><p>例如玩家进入地图后的第 30 秒将出现 Boss。如果等到第 30 秒才开始下载、加载和创建 Boss，玩家可能在 Boss 出现时经历明显的等待。</p></div>
+<div class="el-p"><p>如果前面的战斗阶段还有足够的带宽、CPU 和内存余量，就可以提前准备。</p></div>
+<div class="el-h4"><h4 id="预下载预加载预实例化和预初始化" data-heading="预下载、预加载、预实例化和预初始化">预下载、预加载、预实例化和预初始化</h4></div>
+<div class="el-p"><p>假设 Boss 出现需要依次完成以下工作。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>下载文件</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>打开资源包</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>加载 Boss.prefab</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>创建 Boss 实例</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>准备技能、动画和必要组件</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>绑定本次战斗参数</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>Boss 正式出现</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>根据提前准备到的位置，可以形成不同策略。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>策略</th><th>提前完成的工作</th><th>Boss 出现时仍需完成</th></tr></thead><tbody><tr><td>预下载</td><td>文件取得与校验</td><td>加载、创建、初始化</td></tr><tr><td>预加载</td><td>取得 Prefab 和必要依赖</td><td>创建、初始化</td></tr><tr><td>预实例化</td><td>创建 Boss 实例</td><td>剩余激活和初始化</td></tr><tr><td>预初始化</td><td>完成能够提前确定的组件准备</td><td>本次战斗数据绑定和正式启用</td></tr><tr><td>预热</td><td>针对已识别的首次使用开销提前准备</td><td>实际使用及必要的状态恢复</td></tr><tr><td>懒加载</td><td>暂缓非必要工作</td><td>按实际需求完成相应步骤</td></tr></tbody></table></div></div>
+<div class="el-p"><p>这些术语在不同项目中的命名可能不同。设计资源系统时，应明确每个接口完成后，调用方究竟可以获得什么结果。</p></div>
+<div class="el-h4"><h4 id="异步加载和预加载有什么区别" data-heading="异步加载和预加载有什么区别">异步加载和预加载有什么区别</h4></div>
+<div class="el-p"><p>异步加载决定<strong>怎样执行</strong>一项工作。预加载决定<strong>什么时候执行、提前执行到哪一步</strong>。两者可以独立组合。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>执行方式</th><th>使用时机</th><th>示例</th></tr></thead><tbody><tr><td>同步按需加载</td><td>使用时</td><td>点击商城后同步读取资源</td></tr><tr><td>异步按需加载</td><td>使用时</td><td>点击商城后显示加载提示，异步取得资源</td></tr><tr><td>同步预加载</td><td>使用前</td><td>在允许阻塞的初始化阶段读取少量必要配置</td></tr><tr><td>异步预加载</td><td>使用前</td><td>游玩第一关时提前准备第二关资源</td></tr></tbody></table></div></div>
+<div class="el-p"><p>即使项目全部使用异步接口，也可能在玩家第一次需要资源时才开始加载。同样，一个项目可以在进入战斗之前同步准备少量确定要用的资源。</p></div>
+<div class="el-p"><p>选择哪种方式，需要结合资源体积、使用时机和玩家能够接受的等待时间。</p></div>
+<div class="el-h4"><h4 id="预加载越多越好吗" data-heading="预加载越多越好吗">预加载越多越好吗</h4></div>
+<div class="el-p"><p>提前加载会产生三类成本。</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>时间成本</strong>。启动阶段可能需要完成更多工作。</li>
+<li><span class="list-bullet"></span><strong>内存成本</strong>。未来才使用的资源更早进入内存。</li>
+<li><span class="list-bullet"></span><strong>运行成本</strong>。后台准备可能与当前游戏逻辑争用 CPU、带宽和加载位置。</li>
+</ul></div>
+<div class="el-p"><p>如果某个商城活动只有少部分玩家会打开，却要求所有玩家进入游戏前都加载完整商城，那么大部分玩家承担了不必要的准备成本。</p></div>
+<div class="el-p"><p>合理的预加载方案需要在等待时间、运行流畅度和内存占用之间寻找适合项目的平衡。</p></div>
+<div class="el-h2"><h2 id="这个原理可以解决什么问题" data-heading="这个原理可以解决什么问题">这个原理可以解决什么问题</h2></div>
+<div class="el-h3"><h3 id="文件下载完为什么还要加载" data-heading="文件下载完为什么还要加载">文件下载完为什么还要加载</h3></div>
+<div class="el-p"><p>下载进度达到 100%，通常只说明对应下载任务已经完成。客户端还需要根据资源类型完成打开包、反序列化、创建对象和初始化等工作。预下载提前取得文件，预加载进一步取得资源，预实例化提前创建对象，预初始化则完成能提前确定的首次使用逻辑。</p></div>
+<div class="el-p"><p>假设一份角色资源具有以下耗时。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>工作</th><th style="text-align:right;">示例耗时</th></tr></thead><tbody><tr><td>下载资源文件</td><td style="text-align:right;">1000 ms</td></tr><tr><td>打开资源包</td><td style="text-align:right;">80 ms</td></tr><tr><td>加载角色资源</td><td style="text-align:right;">120 ms</td></tr><tr><td>实例化角色</td><td style="text-align:right;">30 ms</td></tr><tr><td>完成必要初始化</td><td style="text-align:right;">20 ms</td></tr></tbody></table></div></div>
+<div class="el-p"><p>假设这些工作完全串行，并且各项耗时之间没有重复统计。即使下载进度已经达到 100%，后面仍然有 250 ms 的工作。</p></div>
+<div class="el-p"><p>如果加载界面只显示网络下载进度，玩家看到的现象就是进度条已经满了，游戏却没有进入下一步。</p></div>
+<div class="el-h4"><h4 id="怎样设计更加合理的加载进度" data-heading="怎样设计更加合理的加载进度">怎样设计更加合理的加载进度</h4></div>
+<div class="el-p"><p>可以将加载过程划分为几个可以确认完成的阶段。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>检查资源版本</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>下载必要文件</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>加载首局资源</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>创建游戏对象</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>初始化战斗系统</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>开放输入</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>每个阶段应该拥有明确的完成条件。进度条可以依据历史耗时和任务规模设置权重，同时展示当前正在执行的工作。</p></div>
+<div class="el-p"><p>不要将文件数量、下载字节数或某一个异步操作的进度直接等同于整个游戏的初始化进度。验证时应记录下载完成、资源就绪、实例创建完成和首次可交互的实际时刻。</p></div>
+<div class="el-h3"><h3 id="主包先到时能做哪些事" data-heading="主包先到时能做哪些事">主包先到时能做哪些事</h3></div>
+<div class="el-p"><p>装有目标资源的主 AssetBundle 先到时，可以校验文件并打开这个包。读取具体资源对象前，还要确保它需要的依赖包已经加载。这里的主包与微信小游戏的平台主包是两个不同概念。</p></div>
+<div class="el-p"><p>假设角色资源具有以下依赖关系。</p></div>
+<div class="el-p"><p><strong>图四　角色资源与共享依赖的关系</strong></p></div>
+<div class="el-pre"><figure class="diagram"><figcaption>流程图<button type="button" data-zoom="" hidden="">放大查看</button></figcaption><div class="chart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 478.66066666666666 202.70000000000002" width="478.66066666666666" height="202.70000000000002" role="img" aria-label="流程图">
+
+<defs>
+  <marker id="diagram-3-arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round"></polygon>
+  </marker>
+  <marker id="diagram-3-arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round"></polygon>
+  </marker>
+</defs>
+<polyline class="edge" data-from="H" data-to="M" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="337.87,52.900000000000006 337.87,67.9 147.95366666666666,67.9 147.95366666666666,82.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-3-arrowhead)"></polyline>
+<polyline class="edge" data-from="H" data-to="A" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="337.87,52.900000000000006 337.87,67.9 365.73316666666665,67.9 365.73316666666665,82.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-3-arrowhead)"></polyline>
+<polyline class="edge" data-from="M" data-to="T" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="147.95366666666666,119.80000000000001 147.95366666666666,149.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-3-arrowhead)"></polyline>
+<polyline class="edge" data-from="S" data-to="M" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="117.00299999999999,52.900000000000006 117.00299999999999,82.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#diagram-3-arrowhead)"></polyline>
+<g class="node" data-id="H" data-label="Hero.bundle · 200 ms" data-shape="rectangle">
+  <rect x="254.2805" y="16" width="167.179" height="36.900000000000006" rx="0" ry="0" fill="#DBEAFE" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="337.87" y="34.45" text-anchor="middle" font-size="13" font-weight="500" fill="#172554" dy="4.55">Hero.bundle · 200 ms</text>
+</g>
+<g class="node" data-id="M" data-label="Material.bundle · 500 ms" data-shape="rectangle">
+  <rect x="55.10166666666666" y="82.9" width="185.704" height="36.900000000000006" rx="0" ry="0" fill="#FEF3C7" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="147.95366666666666" y="101.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#78350F" dy="4.55">Material.bundle · 500 ms</text>
+</g>
+<g class="node" data-id="A" data-label="Animation.bundle · 300 ms" data-shape="rectangle">
+  <rect x="268.80566666666664" y="82.9" width="193.855" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="365.73316666666665" y="101.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Animation.bundle · 300 ms</text>
+</g>
+<g class="node" data-id="T" data-label="Texture.bundle · 800 ms" data-shape="rectangle">
+  <rect x="55.47216666666665" y="149.8" width="184.96300000000002" height="36.900000000000006" rx="0" ry="0" fill="#FEF3C7" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="147.95366666666666" y="168.25" text-anchor="middle" font-size="13" font-weight="500" fill="#78350F" dy="4.55">Texture.bundle · 800 ms</text>
+</g>
+<g class="node" data-id="S" data-label="Shop.bundle · 非首局必需" data-shape="rectangle">
+  <rect x="16" y="16" width="202.00599999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75"></rect>
+  <text x="117.00299999999999" y="34.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Shop.bundle · 非首局必需</text>
+</g>
+</svg></div></figure></div>
+<div class="el-p"><p>箭头表示资源依赖方向，数字表示本次示例中文件下载完成的时刻。</p></div>
+<div class="el-p"><p>虽然商城不是首局必要内容，但角色与商城共享材质，而材质又依赖贴图。因此，角色的必要资源集合包含 <code>Hero</code>、<code>Material</code>、<code>Texture</code> 和 <code>Animation</code> 四项。商城本身可以延后。</p></div>
+<div class="el-h4"><h4 id="主包先下载完成可以立即加载角色吗" data-heading="主包先下载完成，可以立即加载角色吗">主包先下载完成，可以立即加载角色吗</h4></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>时间</th><th>已取得的文件</th><th>当前可以做什么</th></tr></thead><tbody><tr><td>200 ms</td><td>Hero</td><td>校验文件、准备和打开主包</td></tr><tr><td>300 ms</td><td>Hero、Animation</td><td>继续准备动画包</td></tr><tr><td>500 ms</td><td>Hero、Animation、Material</td><td>准备材质包，等待贴图</td></tr><tr><td>800 ms</td><td>四份文件全部到齐</td><td>确认所需包是否已经成功打开</td></tr><tr><td>依赖均可用后</td><td>主包及依赖包</td><td>加载目标角色资源</td></tr></tbody></table></div></div>
+<div class="el-p"><p>原生 AssetBundle 允许调用方以不同顺序打开主包和依赖包。Unity 原生 AssetBundle API 不会自动替调用方加载所有依赖包。</p></div>
+<div class="el-p"><p>使用本次构建对应的 <code>AssetBundleManifest</code> 可以查询主包的依赖。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>csharp</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="csharp" data-theme="github-light github-dark"><code data-language="csharp" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">string</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">[]</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> dependencies</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">    manifest</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">GetAllDependencies</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">(</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="string">"hero.bundle"</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">);</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>上述代码取得依赖名称，后续仍需完成实际加载和状态检查。使用 YooAsset 时，应优先使用框架已经提供的清单、依赖管理和句柄机制，避免在外层重复加载或释放同一份共享资源。</p></div>
+<div class="el-p"><p>参考 <a href="https://docs.unity3d.com/cn/2022.3/Manual/AssetBundles-Dependencies.html" class="external external-link">Unity AssetBundle 依赖关系</a>和 <a href="https://docs.unity3d.com/2022.3/Documentation/ScriptReference/AssetBundleManifest.GetAllDependencies.html" class="external external-link">GetAllDependencies</a>。</p></div>
+<div class="el-h4"><h4 id="为什么边下载边加载有时没有收益" data-heading="为什么边下载边加载有时没有收益">为什么边下载边加载有时没有收益</h4></div>
+<div class="el-p"><p>库内已有一组离线 C# 调度实验，可以说明这个问题。下面比较最后一份必要资源准备好的时刻。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>实验条件</th><th style="text-align:right;">整批下载后加载</th><th style="text-align:right;">流水线加载</th></tr></thead><tbody><tr><td>三份相互独立的必要资源</td><td style="text-align:right;">1250 ms</td><td style="text-align:right;">950 ms</td></tr><tr><td>Hero 必须等待 Common</td><td style="text-align:right;">900 ms</td><td style="text-align:right;">900 ms</td></tr></tbody></table></div></div>
+<div class="el-p"><p>第一组中，相互独立的资源可以提前开始加载，节省了 300 ms。</p></div>
+<div class="el-p"><p>第二组中，Hero 文件虽然先到，但它依赖的 Common 尚未就绪。这种情况下，提前收到 Hero 文件没有改变最后完成的时刻。</p></div>
+<div class="el-p"><p>实验验证的是任务依赖与调度顺序，使用虚拟时间，没有模拟真实 AssetBundle 解压和设备性能。</p></div>
+<div class="el-p"><p>实验详情见<a href="labs-f5d87f4b985a.html#%E4%B8%89%E7%A7%8D%E5%AE%B9%E6%98%93%E8%AF%AF%E5%88%A4%E7%9A%84%E6%83%85%E5%86%B5" class="internal internal-link alias" data-slug="labs-f5d87f4b985a">三种容易误判的情况</a>。</p></div>
+<div class="el-h3"><h3 id="异步加载完成时为什么还会卡一帧" data-heading="异步加载完成时为什么还会卡一帧">异步加载完成时为什么还会卡一帧</h3></div>
+<div class="el-p"><p>异步加载允许业务在等待资源期间继续运行，但资源整合、场景激活、完成回调和同步实例化等工作仍然可能集中在同一帧。</p></div>
+<div class="el-p"><p>假设 <code>package</code> 已经初始化，资源成功加载，且上层负责管理句柄的生命周期。下面的片段展示了怪物出现时可能造成卡顿的写法。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>csharp</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="csharp" data-theme="github-light github-dark"><code data-language="csharp" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">var</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> handle</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> package</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">LoadAssetAsync</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">&lt;</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">GameObject</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">&gt;(</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="string">"Monster"</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">);</span></span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">yield</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword"> return</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> handle</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span>
+<span data-line=""> </span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">var</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> prefab</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> handle</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">AssetObject</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword"> as</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function"> GameObject</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span>
+<span data-line=""> </span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">for</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation"> (</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">int</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> i</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#005cc5;--shiki-dark:#79b8ff;" data-token-type="value"> 0</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> i </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">&lt;</span><span style="--shiki-light:#005cc5;--shiki-dark:#79b8ff;" data-token-type="value"> 500</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> i</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">++</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">)</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">{</span></span>
+<span data-line=""><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">    Instantiate</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">(</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">prefab</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">);</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">}</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>资源加载过程使用了异步接口。但是，在获得加载结果之后，业务代码立即同步创建了五百个怪物。</p></div>
+<div class="el-p"><p>假设每次创建平均需要 0.1 ms，仅实例化就要 <code>500 × 0.1 = 50 ms</code>。对于目标为 60 FPS 的游戏，这已经相当于约三帧的时间预算。</p></div>
+<div class="el-p"><p>以上数据用于说明数量级，不代表任何具体项目的实测性能。</p></div>
+<div class="el-h4"><h4 id="怎样判断卡顿究竟发生在哪里" data-heading="怎样判断卡顿究竟发生在哪里">怎样判断卡顿究竟发生在哪里</h4></div>
+<div class="el-p"><p>在 Unity Profiler 中找到对应的长帧，展开主线程调用。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>耗时位置</th><th>可能原因</th><th>优先尝试</th></tr></thead><tbody><tr><td>资源加载与整合</td><td>大型资源、多个请求集中完成</td><td>调整加载时机和提交规模</td></tr><tr><td><code>Object.Instantiate</code></td><td>创建对象数量过多、层级复杂</td><td>分帧创建、简化 Prefab</td></tr><tr><td><code>Awake</code></td><td>大量组件查找和初始化</td><td>减少重复工作</td></tr><tr><td><code>OnEnable</code></td><td>注册事件、激活动画、刷新数据</td><td>分离必要与可延后工作</td></tr><tr><td>UI Layout、Canvas</td><td>大量界面元素同时创建</td><td>优先创建可见区域</td></tr><tr><td>渲染相关调用</td><td>首次绘制、材质或资源准备</td><td>单独验证首次渲染成本</td></tr><tr><td>GC</td><td>临时对象和集合集中分配</td><td>减少重复分配</td></tr></tbody></table></div></div>
+<div class="el-p"><p>分析时要注意父子调用关系。如果 <code>Awake</code> 是在 <code>Instantiate</code> 内部执行的，那么 <code>Instantiate</code> 的总耗时中可能已经包含了这次 <code>Awake</code>。将两者直接相加会重复统计。</p></div>
+<div class="el-h4"><h4 id="把允许拆分的任务分帧执行" data-heading="把允许拆分的任务分帧执行">把允许拆分的任务分帧执行</h4></div>
+<div class="el-p"><p>如果五百只怪物不需要在同一时刻全部出现，可以提前分批创建。</p></div>
+<div class="el-p"><p><strong>图五　集中创建与分帧创建的差异</strong></p></div>
+<div class="el-p"><p>假设共有十二个独立任务，每个任务耗时 1 ms。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>一次性执行</span></span>
+<span data-line=""> </span>
+<span data-line=""><span>第 1 帧  ████████████    12 ms</span></span>
+<span data-line=""><span>第 2 帧</span></span>
+<span data-line=""><span>第 3 帧</span></span>
+<span data-line=""> </span>
+<span data-line=""><span>每帧分配 4 ms</span></span>
+<span data-line=""> </span>
+<span data-line=""><span>第 1 帧  ████             4 ms</span></span>
+<span data-line=""><span>第 2 帧  ████             4 ms</span></span>
+<span data-line=""><span>第 3 帧  ████             4 ms</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>分帧执行减少了工作集中在单帧的程度，同时延长了全部工作完成所需要的时间。</p></div>
+<div class="el-p"><p>下面摘录库内实验 <a href="asset-b9932f419206.cs" class="internal internal-link alias" data-slug="asset-b9932f419206.cs" download="StartupTrace.cs">StartupTrace.cs</a> 中的分帧队列实现。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>csharp</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="csharp" data-theme="github-light github-dark"><code data-language="csharp" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">public</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword"> int</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function"> Pump</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">(</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">Queue</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">&lt;</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">Action</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">&gt;</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> work</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">,</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword"> double</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> budgetMs</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">,</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword"> int</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> maxSteps</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">)</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">{</span></span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">    double</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> start</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function"> nowMs</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">();</span></span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">    int</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> count</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#005cc5;--shiki-dark:#79b8ff;" data-token-type="value"> 0</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">    while</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation"> (</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">work</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">Count</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> &gt;</span><span style="--shiki-light:#005cc5;--shiki-dark:#79b8ff;" data-token-type="value"> 0</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> &amp;&amp;</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> count </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">&lt;</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> maxSteps </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">&amp;&amp;</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function"> nowMs</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">()</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> -</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> start </span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">&lt;</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> budgetMs</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">)</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">    {</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">        work</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">Dequeue</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">().</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">Invoke</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">();</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">        count</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">++</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">    }</span></span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">    return</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> count</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">}</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>其中 <code>nowMs</code> 是返回当前毫秒时间的函数。每帧在主线程调用一次 <code>Pump</code>，让它执行队列里的一部分任务。</p></div>
+<div class="el-p"><p>循环继续执行需要同时满足三个条件。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>条件</th><th>作用</th></tr></thead><tbody><tr><td><code>work.Count &gt; 0</code></td><td>队列中仍有工作</td></tr><tr><td><code>count &lt; maxSteps</code></td><td>限制本帧最多执行多少项</td></tr><tr><td><code>nowMs() - start &lt; budgetMs</code></td><td>限制本帧继续提交工作的时间</td></tr></tbody></table></div></div>
+<div class="el-p"><p>同时设置时间和数量限制，可以避免某些任务非常轻量，或者计时器精度有限时，一次取出过多工作。</p></div>
+<div class="el-h4"><h4 id="分帧预算能够严格限制每帧耗时吗" data-heading="分帧预算能够严格限制每帧耗时吗">分帧预算能够严格限制每帧耗时吗</h4></div>
+<div class="el-p"><p>不能。库内的 <a href="asset-3ec6431a4229.cs" class="internal internal-link alias" data-slug="asset-3ec6431a4229.cs" download="Check.cs">Check.cs</a> 使用模拟时钟验证了几个边界情况。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>测试条件</th><th>实际结果</th></tr></thead><tbody><tr><td>12 个各耗时 1 ms 的任务，每帧预算 4 ms，模拟帧间隔 16 ms</td><td>三批分别在第 4、20、36 ms 完成</td></tr><tr><td>单个任务耗时 9 ms，每帧预算 4 ms</td><td>第一项完整执行 9 ms，下一项留在队列</td></tr><tr><td>时间预算为 0</td><td>没有执行任务</td></tr><tr><td>数量限制为 3</td><td>时间充足时也只执行三项</td></tr></tbody></table></div></div>
+<div class="el-p"><p>为什么 4 ms 的预算能够执行一个 9 ms 的任务？把模拟任务换成一次同样耗时的同步实例化，就能看清检查发生在哪里。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>第 0 ms   检查预算，允许执行</span></span>
+<span data-line=""><span>             ↓</span></span>
+<span data-line=""><span>          开始 Instantiate</span></span>
+<span data-line=""><span>             ↓</span></span>
+<span data-line=""><span>第 4 ms   已经达到预算，但函数仍在执行</span></span>
+<span data-line=""><span>             ↓</span></span>
+<span data-line=""><span>第 9 ms   Instantiate 返回</span></span>
+<span data-line=""><span>             ↓</span></span>
+<span data-line=""><span>          再次检查预算，停止执行下一项</span></span></code></pre></div></figure></div>
+<div class="el-p"><p><strong>分帧队列只能决定下一项工作是否开始，无法中断已经执行的同步函数。</strong></p></div>
+<div class="el-p"><p>如果单个 Prefab 的实例化就需要 20 ms，单纯增加一个分帧队列无法解决这次长帧。需要进一步拆分 Prefab、简化内部初始化，或者将这次创建提前到允许承担相应成本的阶段。</p></div>
+<div class="el-p"><p>真正用于项目的任务队列还应考虑异常、取消、重复提交、对象失效和资源释放。</p></div>
+<div class="el-h3"><h3 id="对象已经预实例化为什么第一次激活仍然卡顿" data-heading="对象已经预实例化，为什么第一次激活仍然卡顿">对象已经预实例化，为什么第一次激活仍然卡顿</h3></div>
+<div class="el-p"><p>如果子弹池提前创建了一百颗未激活的子弹，首次 <code>Awake</code> 和 <code>OnEnable</code> 的成本仍可能集中到第一次齐射。先检查这些子弹在创建过程中究竟执行了哪些工作。</p></div>
+<div class="el-h4"><h4 id="情况一创建激活状态的对象" data-heading="情况一，创建激活状态的对象">情况一，创建激活状态的对象</h4></div>
+<div class="el-p"><p>假设预制体根节点处于激活状态，实例所在的父级也已激活，脚本处于启用状态。同步实例化时可能经历以下过程。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>Instantiate</span></span>
+<span data-line=""><span>    ├── 创建 GameObject</span></span>
+<span data-line=""><span>    ├── 创建组件</span></span>
+<span data-line=""><span>    ├── Awake</span></span>
+<span data-line=""><span>    ├── OnEnable</span></span>
+<span data-line=""><span>    └── 返回实例</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>如果随后立即执行 <code>SetActive(false)</code>，此前发生的 <code>Awake</code> 和 <code>OnEnable</code> 已经执行。</p></div>
+<div class="el-p"><p>库内 Unity 2022.3.25f1c1 Editor Play Mode 的一次实际记录如下。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>id=-1732 Awake seed=0 running=False</span></span>
+<span data-line=""><span>id=-1732 OnEnable seed=0 running=False</span></span>
+<span data-line=""><span>id=-1732 Returned seed=0 running=False</span></span>
+<span data-line=""><span>id=-1732 Bind seed=17 running=False</span></span>
+<span data-line=""><span>id=-1732 Start seed=17 running=False</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>可以看到，调用方拿到实例并绑定数据时，<code>Awake</code> 和 <code>OnEnable</code> 已经执行过一次。</p></div>
+<div class="el-p"><p>实测来源见<a href="docs-afa06656cd72.html#%E4%B8%BA%E4%BB%80%E4%B9%88-instantiate-%E5%90%8E%E8%B5%8B%E5%80%BCawake-%E5%B7%B2%E7%BB%8F%E6%89%A7%E8%A1%8C%E4%BA%86" class="internal internal-link alias" data-slug="docs-afa06656cd72">为什么 Instantiate 后赋值，Awake 已经执行了</a>。</p></div>
+<div class="el-h4"><h4 id="情况二创建未激活的对象" data-heading="情况二，创建未激活的对象">情况二，创建未激活的对象</h4></div>
+<div class="el-p"><p>如果预制体根节点本身未激活，或者创建时位于未激活的父节点下，那么实例在创建时可能尚未执行首次 <code>Awake</code> 和 <code>OnEnable</code>。假设后续父级处于激活状态，相关脚本也已启用，首次使用的顺序可能如下。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>预热阶段</span></span>
+<span data-line=""><span>    Instantiate</span></span>
+<span data-line=""><span>        ↓</span></span>
+<span data-line=""><span>    创建未激活实例</span></span>
+<span data-line=""><span>        ↓</span></span>
+<span data-line=""><span>    放入对象池</span></span>
+<span data-line=""> </span>
+<span data-line=""><span>第一次使用</span></span>
+<span data-line=""><span>    SetActive(true)</span></span>
+<span data-line=""><span>        ↓</span></span>
+<span data-line=""><span>    Awake</span></span>
+<span data-line=""><span>        ↓</span></span>
+<span data-line=""><span>    OnEnable</span></span>
+<span data-line=""><span>        ↓</span></span>
+<span data-line=""><span>    后续满足条件时执行 Start</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>这种设计有利于业务先写入参数，再执行依赖这些参数的初始化。但它也可能将大量首次初始化工作推迟到第一次激活。</p></div>
+<div class="el-p"><p>还要区分 GameObject 未激活与脚本组件被禁用。即使脚本组件被禁用，处于激活层级的对象仍然可能执行 <code>Awake</code>。</p></div>
+<div class="el-p"><p>参考 <a href="https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Object.Instantiate.html" class="external external-link">Object.Instantiate</a> 和 <a href="https://docs.unity3d.com/2022.3/Documentation/ScriptReference/MonoBehaviour.Awake.html" class="external external-link">MonoBehaviour.Awake</a>。</p></div>
+<div class="el-h4"><h4 id="怎样设计适合预热的游戏对象" data-heading="怎样设计适合预热的游戏对象">怎样设计适合预热的游戏对象</h4></div>
+<div class="el-p"><p>可以将对象工作拆成几个职责明确的阶段。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>阶段</th><th>适合执行的工作</th></tr></thead><tbody><tr><td>创建阶段</td><td>缓存必要组件、准备不会随借用变化的数据</td></tr><tr><td>提前准备阶段</td><td>初始化可以安全提前建立的内部结构</td></tr><tr><td>每次借出阶段</td><td>写入攻击力、位置、方向、目标等本轮数据</td></tr><tr><td>正式使用阶段</td><td>开始移动、播放效果、执行碰撞和伤害逻辑</td></tr><tr><td>归还阶段</td><td>清除旧状态、停止表现、解除本轮关联</td></tr></tbody></table></div></div>
+<div class="el-p"><p>例如，提前激活一颗子弹用于预热时，如果 <code>OnEnable</code> 会立即播放音效、启动移动或者触发伤害，预热本身就可能改变游戏状态。</p></div>
+<div class="el-p"><p>更适合的设计是让对象具备独立的准备过程，并由正式使用流程明确启动玩法。验证时应同时检查性能和业务正确性。</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>第一次齐射是否还出现集中初始化。</li>
+<li><span class="list-bullet"></span>预热过程是否产生了伤害、音效或错误事件。</li>
+<li><span class="list-bullet"></span>第二次借出时是否保留了上次的目标和状态。</li>
+<li><span class="list-bullet"></span>实际保留的不同实例数量是否符合预期。</li>
+</ul></div>
+<div class="el-h3"><h3 id="为什么第一次释放技能卡顿第二次正常" data-heading="为什么第一次释放技能卡顿，第二次正常">为什么第一次释放技能卡顿，第二次正常</h3></div>
+<div class="el-p"><p>火球技能资源已经完成预加载，火球对象也已经放进对象池，第一次释放仍然卡顿时，需要沿着首次使用的过程继续追踪。火球自身、实际绘制和命中后的爆炸效果都可能有尚未执行过的工作。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>玩家点击技能</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>取得火球实例</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>初始化技能参数</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>激活粒子和拖尾</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>第一次使用相应材质</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>第一次绘制技能效果</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>命中敌人并生成爆炸效果</span></span></code></pre></div></figure></div>
+<div class="el-h4"><h4 id="首次-shader-使用为什么可能产生卡顿" data-heading="首次 Shader 使用为什么可能产生卡顿">首次 Shader 使用为什么可能产生卡顿</h4></div>
+<div class="el-p"><p>Shader 在游戏构建时已经经历了编译过程，但这并不代表所有目标设备上的 GPU 执行准备都已经完成。</p></div>
+<div class="el-p"><p>当 Unity 第一次需要使用特定 Shader 变体绘制物体时，图形驱动可能还需要创建适用于当前 GPU 的具体程序或管线状态。这一过程可能产生首次绘制停顿。</p></div>
+<div class="el-p"><p>当后续再次使用相同条件下的 Shader 变体时，已有结果可能被复用。</p></div>
+<div class="el-p"><p>参考 <a href="https://docs.unity3d.com/2022.3/Documentation/Manual/shader-loading.html" class="external external-link">Unity Shader 加载与首次使用机制</a>。</p></div>
+<div class="el-h4"><h4 id="为什么已经预热过对象仍然不够" data-heading="为什么已经预热过对象仍然不够">为什么已经预热过对象仍然不够</h4></div>
+<div class="el-p"><p>不同预热方式覆盖的工作范围不同。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>已经执行的操作</th><th>仍可能没有完成的工作</th></tr></thead><tbody><tr><td>下载技能资源</td><td>资源加载及对象创建</td></tr><tr><td>加载技能 Prefab</td><td>实例创建</td></tr><tr><td>创建未激活实例</td><td>首次激活和组件初始化</td></tr><tr><td>激活并立即隐藏</td><td>实际绘制和部分首次使用工作</td></tr><tr><td>播放火球效果</td><td>命中时才出现的爆炸和伤害数字</td></tr><tr><td>预热部分 Shader 变体</td><td>实际渲染条件下使用的其他变体或图形状态</td></tr></tbody></table></div></div>
+<div class="el-p"><p>尤其需要注意，单纯创建一个从未被相机实际绘制的对象，无法证明对应的首次渲染工作已经完成。</p></div>
+<div class="el-h4"><h4 id="怎样定位第一次技能卡顿" data-heading="怎样定位第一次技能卡顿">怎样定位第一次技能卡顿</h4></div>
+<div class="el-p"><p>建议在相同设备以及相同战斗场景中，逐步增加提前准备的内容。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>对照组</th><th>提前完成的工作</th></tr></thead><tbody><tr><td>A</td><td>仅下载文件</td></tr><tr><td>B</td><td>下载并加载 Prefab</td></tr><tr><td>C</td><td>在 B 的基础上创建实例</td></tr><tr><td>D</td><td>在 C 的基础上完成安全的首次初始化</td></tr><tr><td>E</td><td>在 D 的基础上验证相应图形资源的首次实际使用</td></tr></tbody></table></div></div>
+<div class="el-p"><p>分别记录第一次释放和第二次释放的耗时。如果从 B 到 C，首次释放明显改善，说明实例创建很可能占据了较大成本。</p></div>
+<div class="el-p"><p>如果创建对象后仍然卡顿，而首次实际绘制后改善，就应进一步检查渲染线程、图形驱动和 Shader 使用情况。</p></div>
+<div class="el-p"><p>这是一套排查方法，具体瓶颈需要通过目标设备的性能数据确认。</p></div>
+<div class="el-h3"><h3 id="异步加载场景为什么停在-09" data-heading="异步加载场景为什么停在 0.9">异步加载场景为什么停在 0.9</h3></div>
+<div class="el-p"><p>使用 <code>SceneManager.LoadSceneAsync</code> 时，如果将 <code>allowSceneActivation</code> 设为 <code>false</code>，Unity 会将对应操作的进度限制在 0.9，并保持 <code>isDone</code> 为 <code>false</code>。此时需要检查负责放行场景激活的逻辑是否能够继续执行。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>请求加载场景</span></span>
+<span data-line=""><span>      ↓</span></span>
+<span data-line=""><span>读取并准备场景内容</span></span>
+<span data-line=""><span>      ↓</span></span>
+<span data-line=""><span>progress = 0.9</span></span>
+<span data-line=""><span>      ↓</span></span>
+<span data-line=""><span>等待允许激活</span></span>
+<span data-line=""><span>      ↓</span></span>
+<span data-line=""><span>allowSceneActivation = true</span></span>
+<span data-line=""><span>      ↓</span></span>
+<span data-line=""><span>完成场景激活</span></span>
+<span data-line=""><span>      ↓</span></span>
+<span data-line=""><span>isDone = true</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>延迟激活常用于等待加载动画结束，或者等待业务确认可以切换场景。</p></div>
+<div class="el-h4"><h4 id="为什么可能一直停在-09" data-heading="为什么可能一直停在 0.9">为什么可能一直停在 0.9</h4></div>
+<div class="el-p"><p>假设协程采用下面的顺序。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>csharp</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="csharp" data-theme="github-light github-dark"><code data-language="csharp" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">var</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> op</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> SceneManager</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">LoadSceneAsync</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">(</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="string">"Battle"</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">);</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">op</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">allowSceneActivation</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#005cc5;--shiki-dark:#79b8ff;" data-token-type="value"> false</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">while</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation"> (</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator">!</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">op</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">isDone</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">)</span></span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">    yield</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword"> return</span><span style="--shiki-light:#005cc5;--shiki-dark:#79b8ff;" data-token-type="value"> null</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">op</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">allowSceneActivation</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#005cc5;--shiki-dark:#79b8ff;" data-token-type="value"> true</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>这里形成了互相等待。<code>isDone</code> 需要场景允许激活才能完成，而允许激活的代码又要等待 <code>isDone</code> 完成后才会执行。</p></div>
+<div class="el-p"><p>正确的控制顺序是先等待场景达到允许激活的准备状态，再决定何时放行。以下协程片段在 <code>Start</code> 或更晚的阶段运行。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>csharp</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="csharp" data-theme="github-light github-dark"><code data-language="csharp" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">var</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="normal"> op</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> SceneManager</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#6f42c1;--shiki-dark:#b392f0;" data-token-type="function">LoadSceneAsync</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">(</span><span style="--shiki-light:#032f62;--shiki-dark:#9ecbff;" data-token-type="string">"Battle"</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">);</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">op</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">allowSceneActivation</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#005cc5;--shiki-dark:#79b8ff;" data-token-type="value"> false</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">while</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation"> (</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">op</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">progress</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> &lt;</span><span style="--shiki-light:#005cc5;--shiki-dark:#79b8ff;" data-token-type="value"> 0.9f</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">)</span></span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">    yield</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword"> return</span><span style="--shiki-light:#005cc5;--shiki-dark:#79b8ff;" data-token-type="value"> null</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span>
+<span data-line=""> </span>
+<span data-line=""><span style="--shiki-light:#6a737d;--shiki-dark:#6a737d;" data-token-type="comment">// 在这里等待允许延迟的过渡表现，确保存在放行条件。</span></span>
+<span data-line=""><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal">op</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">.</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="property">allowSceneActivation</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="operator"> =</span><span style="--shiki-light:#005cc5;--shiki-dark:#79b8ff;" data-token-type="value"> true</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span>
+<span data-line=""><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword">yield</span><span style="--shiki-light:#d73a49;--shiki-dark:#f97583;" data-token-type="keyword"> return</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="normal"> op</span><span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;" data-token-type="punctuation">;</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>上述片段来自库内的<a href="quick-40797ac36d81.html" class="internal internal-link alias" data-slug="quick-40797ac36d81">场景加载速查</a>。</p></div>
+<div class="el-p"><p>还需要注意，在场景等待激活期间，Unity 的相应异步操作队列可能被阻塞。例如，当前场景加载还没有允许激活，后面又安排了一次 <code>UnloadSceneAsync</code>，并将它的完成作为放行条件，就可能形成新的互相等待。</p></div>
+<div class="el-h4"><h4 id="进度达到-09剩余工作只有-10-吗" data-heading="进度达到 0.9，剩余工作只有 10% 吗">进度达到 0.9，剩余工作只有 10% 吗</h4></div>
+<div class="el-p"><p>不能根据这个数值直接推断实际剩余时间。0.9 表示当前操作到达了相应的场景准备阶段。激活场景时仍可能出现大量对象启用、生命周期回调以及游戏业务初始化。</p></div>
+<div class="el-p"><p>应当分别记录以下事件。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>scene.request</span></span>
+<span data-line=""><span>scene.waiting</span></span>
+<span data-line=""><span>scene.activated</span></span>
+<span data-line=""><span>battle.ready</span></span>
+<span data-line=""><span>interactive</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>库内 <a href="asset-2d3fd383e92f.cs" class="internal internal-link alias" data-slug="asset-2d3fd383e92f.cs" download="UnityGlue.cs">UnityGlue.cs</a> 已有延迟场景激活和前三个事件的时间记录示例。后两个时刻由项目根据战斗准备和输入条件记录。</p></div>
+<div class="el-p"><p>该辅助代码已通过 Unity 2022.3.25f1c1 程序集编译检查，尚未完成实际场景切换性能测试。</p></div>
+<div class="el-p"><p>参考 <a href="https://docs.unity3d.com/2022.3/Documentation/ScriptReference/AsyncOperation-allowSceneActivation.html" class="external external-link">AsyncOperation.allowSceneActivation</a>。</p></div>
+<div class="el-h3"><h3 id="怎样按首次使用时间安排资源" data-heading="怎样按首次使用时间安排资源">怎样按首次使用时间安排资源</h3></div>
+<div class="el-p"><p>从玩家最早可能用到资源的时刻向前推，给下载、加载、创建和初始化留出准备时间。开局立即影响操作的资源优先准备，后续内容根据使用概率和内存余量决定提前到哪一步。</p></div>
+<div class="el-p"><p>假设玩家进入一款射击游戏后的流程如下。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>进入战斗</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>角色出现，可以立即开火</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>第一波敌人出现</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>第二波敌人出现</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>Boss 出现</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>战斗结算</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>返回大厅</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>不同资源的最早使用时间并不相同。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>资源</th><th>最早使用时间</th><th>推荐准备策略</th></tr></thead><tbody><tr><td>角色与默认武器</td><td>开放输入时</td><td>提前加载并完成实例化</td></tr><tr><td>基础子弹</td><td>第一次开火</td><td>根据首轮需求进行预热</td></tr><tr><td>必要战斗 HUD</td><td>进入战斗时</td><td>提前完成必要绑定</td></tr><tr><td>第一波怪物</td><td>首波出现时</td><td>在出生前分批创建</td></tr><tr><td>第二波怪物</td><td>后续战斗期间</td><td>第一波战斗期间提前加载</td></tr><tr><td>Boss</td><td>Boss 战之前</td><td>根据预计出现时间提前准备</td></tr><tr><td>结算界面</td><td>战斗结束时</td><td>根据战斗进度和内存余量准备</td></tr><tr><td>商城与排行榜</td><td>用户主动打开时</td><td>按需加载或低优先级准备</td></tr></tbody></table></div></div>
+<div class="el-h4"><h4 id="怎样计算最迟应该开始加载的时间" data-heading="怎样计算最迟应该开始加载的时间">怎样计算最迟应该开始加载的时间</h4></div>
+<div class="el-p"><p>假设 Boss 最早会在第 30 秒出现。根据已有性能数据估计，需要以下准备时间。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>工作</th><th style="text-align:right;">示例耗时</th></tr></thead><tbody><tr><td>下载必要文件</td><td style="text-align:right;">2 秒</td></tr><tr><td>加载资源</td><td style="text-align:right;">0.8 秒</td></tr><tr><td>创建和初始化</td><td style="text-align:right;">0.2 秒</td></tr><tr><td>预留波动时间</td><td style="text-align:right;">1 秒</td></tr></tbody></table></div></div>
+<div class="el-p"><p>假设这些阶段串行执行，时间估算可以写成 <code>开始时间 ≤ 最早使用时间 − 准备耗时 − 预留时间</code>。</p></div>
+<div class="el-p"><p>代入示例数据，<code>30 − (2 + 0.8 + 0.2) − 1 = 26</code> 秒。在这组条件下，应当在第 26 秒或更早开始准备。</p></div>
+<div class="el-p"><p>实际项目还需要考虑以下情况。</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>玩家可能提前触发 Boss 战。</li>
+<li><span class="list-bullet"></span>网络速度存在波动。</li>
+<li><span class="list-bullet"></span>必要资源可能依赖共享包。</li>
+<li><span class="list-bullet"></span>加载任务可能正在排队。</li>
+<li><span class="list-bullet"></span>当前游戏逻辑可能没有足够的主线程余量。</li>
+</ul></div>
+<div class="el-p"><p>存在并行工作时，应根据实际依赖和关键路径估算准备时间。</p></div>
+<div class="el-h4"><h4 id="为什么共享资源必须继承高优先级" data-heading="为什么共享资源必须继承高优先级">为什么共享资源必须继承高优先级</h4></div>
+<div class="el-p"><p>假设 Boss 和商城使用同一份材质。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>Boss       ──┐</span></span>
+<span data-line=""><span>             ├── SharedMaterial</span></span>
+<span data-line=""><span>Shop       ──┘</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>商城可以延后，但如果 Boss 即将出现，<code>SharedMaterial</code> 就必须提前准备。</p></div>
+<div class="el-p"><p>资源优先级需要沿依赖关系向下传递。否则，高优先级角色或技能可能一直等待一个被错误标记为低优先级的共享资源。</p></div>
+<div class="el-p"><p>更完整的调度策略见<a href="docs-68b0e6702ae2.html" class="internal internal-link alias" data-slug="docs-68b0e6702ae2">游戏资源下载与加载调度系统的设计与实现</a>。</p></div>
+<div class="el-h3"><h3 id="预加载怎样控制内存峰值" data-heading="预加载怎样控制内存峰值">预加载怎样控制内存峰值</h3></div>
+<div class="el-p"><p>预加载会让未来才需要的资源提前进入内存。要控制峰值，先找出哪些临时数据、资源和实例在同一时刻存活，再限制在途数据量，及时释放完成职责的临时数据。</p></div>
+<div class="el-p"><p>例如下载并加载一个大型角色资源时，可能暂时同时存在以下内容。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>内存内容</th><th style="text-align:right;">示例占用</th></tr></thead><tbody><tr><td>下载缓冲</td><td style="text-align:right;">10 MB</td></tr><tr><td>解压及临时数据</td><td style="text-align:right;">20 MB</td></tr><tr><td>已加载资源对象</td><td style="text-align:right;">30 MB</td></tr><tr><td>游戏对象实例与组件</td><td style="text-align:right;">15 MB</td></tr></tbody></table></div></div>
+<div class="el-p"><p>假设四份内存彼此独立，并且在某一时刻全部存活，合计 <code>10 + 20 + 30 + 15 = 75 MB</code>。</p></div>
+<div class="el-p"><p>这意味着，最终只需要保留 45 MB 的资源和实例，加载过程中这四部分的占用总和却可能达到 75 MB。</p></div>
+<div class="el-h4"><h4 id="为什么释放时机能够改变内存峰值" data-heading="为什么释放时机能够改变内存峰值">为什么释放时机能够改变内存峰值</h4></div>
+<div class="el-p"><p><strong>图六　不同内存存活时间对峰值的影响</strong></p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>方案 A  创建实例后才释放临时数据</span></span>
+<span data-line=""> </span>
+<span data-line=""><span>下载完成     ██                10 MB</span></span>
+<span data-line=""><span>开始解压     ██████            30 MB</span></span>
+<span data-line=""><span>资源加载     ████████████      60 MB</span></span>
+<span data-line=""><span>创建实例     ███████████████   75 MB  ← 峰值</span></span>
+<span data-line=""><span>释放临时     █████████         45 MB</span></span>
+<span data-line=""> </span>
+<span data-line=""><span>方案 B  临时数据完成职责后及时释放</span></span>
+<span data-line=""> </span>
+<span data-line=""><span>下载完成     ██                10 MB</span></span>
+<span data-line=""><span>开始解压     ██████            30 MB</span></span>
+<span data-line=""><span>资源加载     ████████████      60 MB  ← 峰值</span></span>
+<span data-line=""><span>释放临时     ██████            30 MB</span></span>
+<span data-line=""><span>创建实例     █████████         45 MB</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>每个实心格代表 5 MB。</p></div>
+<div class="el-p"><p>两个方案最终保留的资源和实例相同，但临时数据与实例的存活时间不同。在这个简化模型里，方案 B 将峰值从 75 MB 降低到了 60 MB。</p></div>
+<div class="el-p"><p>该图仅用于解释内存重叠原理。实际 Unity 加载过程中，部分内存由引擎管理，可能共享底层数据，也可能保留分配器空间。不能根据文件大小直接推导真实内存峰值。</p></div>
+<div class="el-h4"><h4 id="下载速度越快为什么内存反而越高" data-heading="下载速度越快，为什么内存反而越高">下载速度越快，为什么内存反而越高</h4></div>
+<div class="el-p"><p>假设下载器每秒能够取得十份资源，而资源加载器每秒只能处理两份。如果下载完成的文件内容都继续保存在内存中，那么尚未处理的数据会持续积压。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>下载器     每秒完成 10 份</span></span>
+<span data-line=""><span>                 ↓</span></span>
+<span data-line=""><span>等待加载   每秒增加 8 份</span></span>
+<span data-line=""><span>                 ↓</span></span>
+<span data-line=""><span>加载器     每秒处理 2 份</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>此时继续提高下载并发数量，可能进一步增加等待队列及临时内存。可以从以下方面控制。</p></div>
+<div class="el-ol"><ol>
+<li>同时限制下载并发数量和在途数据量。</li>
+<li>对可落盘的内容优先使用适合平台的文件缓存方式。</li>
+<li>限制等待加载的大文件数量或字节总量。</li>
+<li>资源加载队列积压时，暂缓启动低优先级下载。</li>
+<li>首局资源就绪后，再逐步准备后续业务内容。</li>
+</ol></div>
+<div class="el-h4"><h4 id="为什么对象池会进一步增加预加载内存" data-heading="为什么对象池会进一步增加预加载内存">为什么对象池会进一步增加预加载内存</h4></div>
+<div class="el-p"><p>假设一份怪物资源需要占用 20 MB，每个怪物实例的独立数据平均占用 100 KB。提前创建一千个实例，仅实例独立数据就可能接近 100 MB。</p></div>
+<div class="el-p"><p>即使这些对象全部处于未激活状态，它们仍然存在于内存中，也可能持有相应的资源引用。因此，需要分别决定以下事项。</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>哪些 Prefab 应当提前加载。</li>
+<li><span class="list-bullet"></span>哪些对象确实需要提前创建。</li>
+<li><span class="list-bullet"></span>各种对象在同一时间实际需要多少个实例。</li>
+<li><span class="list-bullet"></span>闲置实例最多保留多少个。</li>
+<li><span class="list-bullet"></span>哪些资源可以在当前玩法阶段结束后释放。</li>
+</ul></div>
+<div class="el-p"><p>预加载资源和预热对象池是两项相关的设计决策，可以应用不同的数量和时间策略。</p></div>
+<div class="el-h3"><h3 id="怎样验证一次预加载优化是否真正有效" data-heading="怎样验证一次预加载优化是否真正有效">怎样验证一次预加载优化是否真正有效</h3></div>
+<div class="el-p"><p>同时对比进入战斗的时间、首次使用时的长帧、内存峰值和退出后的资源状态，才能看出一次预加载优化究竟节省了哪些工作，又把哪些工作移到了其他阶段。</p></div>
+<div class="el-p"><p>假设原来的实现是在玩家第一次开火时，才开始加载子弹和特效。为了验证提前准备的收益，可以逐步增加预加载深度。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>方案</th><th>提前完成的内容</th></tr></thead><tbody><tr><td>A</td><td>无额外准备</td></tr><tr><td>B</td><td>预下载文件</td></tr><tr><td>C</td><td>预下载并加载资源</td></tr><tr><td>D</td><td>在 C 的基础上预实例化</td></tr><tr><td>E</td><td>在 D 的基础上提前完成安全的初始化</td></tr><tr><td>F</td><td>针对已经确认的首次渲染成本进行预热</td></tr></tbody></table></div></div>
+<div class="el-p"><p>每次对照尽量只改变一个因素。</p></div>
+<div class="el-h4"><h4 id="第一组指标玩家等待时间" data-heading="第一组指标，玩家等待时间">第一组指标，玩家等待时间</h4></div>
+<div class="el-p"><p>记录从启动到进入战斗的时长，以及玩家第一次使用技能时的等待。</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure=""><div class="snippet"><div class="codebar"><b>text</b><span></span><button type="button" data-copy="" aria-label="复制代码"><svg aria-hidden="true" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path> </svg><span>复制</span></button></div><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line=""><span>启动开始</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>首局资源就绪</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>对象创建完成</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>首次可交互</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>第一次开火</span></span>
+<span data-line=""><span>    ↓</span></span>
+<span data-line=""><span>第一次命中反馈</span></span></code></pre></div></figure></div>
+<div class="el-p"><p>如果第一次开火变快，却让所有玩家额外等待五秒才能进入游戏，就要重新评估预加载深度。</p></div>
+<div class="el-h4"><h4 id="第二组指标帧耗时" data-heading="第二组指标，帧耗时">第二组指标，帧耗时</h4></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>资源完成帧的主线程耗时。</li>
+<li><span class="list-bullet"></span>首次实例化耗时。</li>
+<li><span class="list-bullet"></span>第一次激活耗时。</li>
+<li><span class="list-bullet"></span>第一次开火和第二次开火的帧耗时。</li>
+<li><span class="list-bullet"></span>战斗期间的长帧次数。</li>
+<li><span class="list-bullet"></span>后台预加载期间的帧时间分布。</li>
+</ul></div>
+<div class="el-p"><p>尤其要观察单帧峰值。平均帧率可能掩盖一次非常明显的卡顿。</p></div>
+<div class="el-h4"><h4 id="第三组指标内存" data-heading="第三组指标，内存">第三组指标，内存</h4></div>
+<div class="el-p"><p>建议在以下阶段分别采样。</p></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>采样时刻</th><th>观察目的</th></tr></thead><tbody><tr><td>进入加载流程前</td><td>建立内存基线</td></tr><tr><td>下载和解压高峰</td><td>检查临时数据</td></tr><tr><td>资源加载完成</td><td>检查资源对象占用</td></tr><tr><td>预实例化完成</td><td>检查实例数量和独立开销</td></tr><tr><td>正常战斗期间</td><td>检查稳定运行占用</td></tr><tr><td>退出战斗后</td><td>检查资源是否按设计释放</td></tr></tbody></table></div></div>
+<div class="el-p"><p>反复进入和退出同一关卡，观察内存是否稳定在合理范围，结合对象数量、资源使用关系和引用链判断是否存在持续增长。</p></div>
+<div class="el-h4"><h4 id="第四组指标功能正确性" data-heading="第四组指标，功能正确性">第四组指标，功能正确性</h4></div>
+<div class="el-p"><p>性能优化还需要满足原有的游戏行为。</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>提前创建的子弹不能提前产生伤害。</li>
+<li><span class="list-bullet"></span>尚未正式出现的 Boss 不能开始攻击。</li>
+<li><span class="list-bullet"></span>预加载的技能不能提前消耗资源。</li>
+<li><span class="list-bullet"></span>重复进入战斗不能重复注册事件。</li>
+<li><span class="list-bullet"></span>退出场景后，过期的异步加载结果不能重新创建角色。</li>
+<li><span class="list-bullet"></span>资源释放不能影响仍在运行的其他使用者。</li>
+</ul></div>
+<div class="el-h4"><h4 id="怎样获得可信的结果" data-heading="怎样获得可信的结果">怎样获得可信的结果</h4></div>
+<div class="el-p"><p>固定资源版本、设备、画质、关卡内容和操作路线，将首次冷启动、保留缓存后的冷启动分别统计。优先在目标设备的 Development Build 中使用 Profiler 采集数据。</p></div>
+<div class="el-p"><p>Editor 适合快速检查调用过程和功能变化，但它保留的额外资源数据、编辑器本身的工作以及运行环境都可能影响性能和内存结果。</p></div>
+<div class="el-p"><p>参考 <a href="https://docs.unity3d.com/2022.3/Documentation/Manual/profiler-profiling-applications.html" class="external external-link">Unity 目标平台性能分析</a>和 <a href="https://docs.unity3d.com/2022.3/Documentation/Manual/ProfilerMemory.html" class="external external-link">Memory Profiler 模块</a>。</p></div>
+<div class="el-p"><p>最终应当能够回答四个问题。</p></div>
+<div class="el-ol"><ol>
+<li>玩家进入游戏的时间发生了什么变化？</li>
+<li>第一次实际使用资源时，卡顿是否得到改善？</li>
+<li>为此提前占用了多少内存和运行时间？</li>
+<li>资源不再使用时，能否正确结束其生命周期？</li>
+</ol></div>
+<div class="el-h2"><h2 id="可拓展项" data-heading="可拓展项">可拓展项</h2></div>
+<div class="el-table"><div class="table-container"><table><thead><tr><th>相关内容</th><th>可以进一步了解什么</th></tr></thead><tbody><tr><td><a href="docs-b8a8a9dc01dd.html" class="internal internal-link alias" data-slug="docs-b8a8a9dc01dd">资源热更新的设计原理与生命周期管理</a></td><td>AssetBundle、资源清单、YooAsset 的依赖与引用管理</td></tr><tr><td><a href="docs-afa06656cd72.html" class="internal internal-link alias" data-slug="docs-afa06656cd72">Unity 对象的生命周期与初始化机制</a></td><td><code>Awake</code>、<code>OnEnable</code>、<code>Start</code> 与对象激活顺序</td></tr><tr><td><a href="docs-0dfdd3f577bd.html" class="internal internal-link alias" data-slug="docs-0dfdd3f577bd">对象池的设计原理与生命周期管理</a></td><td>实例复用、容量规划与预热策略</td></tr><tr><td><a href="docs-68b0e6702ae2.html" class="internal internal-link alias" data-slug="docs-68b0e6702ae2">游戏资源下载与加载调度系统的设计与实现</a></td><td>流水线加载、并发、优先级与失败恢复</td></tr><tr><td><a href="docs-90ab6ce4e0df.html" class="internal internal-link alias" data-slug="docs-90ab6ce4e0df">Unity 微信小游戏的启动流程与运行机制</a></td><td>从小游戏入口到首局可交互的完整过程</td></tr><tr><td><a href="https://docs.unity3d.com/2022.3/Documentation/Manual/shader-loading.html" class="external external-link">Unity Shader 加载机制</a></td><td>Shader 变体首次使用与图形驱动准备</td></tr><tr><td><a href="https://docs.unity3d.com/2022.3/Documentation/Manual/LoadingTextureandMeshData.html" class="external external-link">纹理与网格的异步上传</a></td><td>CPU 数据准备与 GPU 上传之间的关系</td></tr></tbody></table></div></div></div></article><div class="chips assets"><a class="chip" href="asset-b9932f419206.cs" download="StartupTrace.cs">↓ StartupTrace.cs</a><a class="chip" href="asset-3ec6431a4229.cs" download="Check.cs">↓ Check.cs</a><a class="chip" href="asset-2d3fd383e92f.cs" download="UnityGlue.cs">↓ UnityGlue.cs</a></div><section class="related"><h2 id="related">关联阅读</h2><a href="quick-ce4b50892cbb.html" class="quick"><span class="badge">速查区</span>Unity 如何实现资源边下载边加载</a><a href="quick-40797ac36d81.html" class="quick"><span class="badge">速查区</span>Unity LoadSceneAsync 为什么停在 0.9</a><a href="tutorials-815a73934a03.html" class="tutorials"><span class="badge">教程区</span>常见游戏性能优化 · 第一次入水卡，预热后内存又不降</a><a href="tutorials-ea53af2efd95.html" class="tutorials"><span class="badge">教程区</span>开放世界换区时怎样加载和卸载场景 · 怎样提前铺路又不在边界反复装卸</a><a href="tutorials-44448c73f503.html" class="tutorials"><span class="badge">教程区</span>开放世界换区时怎样加载和卸载场景 · 怎样在 Unity 里逐块铺开海港</a><a href="tutorials-6b6e75fcb2f0.html" class="tutorials"><span class="badge">教程区</span>开放世界换区时怎样加载和卸载场景</a><a href="tutorials-174cfe3f0c06.html" class="tutorials"><span class="badge">教程区</span>一张贴图更新后客户端下载哪些资源 · 用原生 AssetBundle 核对真实下载清单</a><a href="tutorials-aa46e6169ca3.html" class="tutorials"><span class="badge">教程区</span>一张贴图更新后客户端下载哪些资源 · 新图已就绪，为什么还要等两张卡关闭</a><a href="labs-f5d87f4b985a.html" class="labs"><span class="badge">实验区</span>资源批量下载与流水线加载的性能对照</a></section><div class="mobile-refs"><h3>反向引用 · 11</h3><a  href="tutorials-815a73934a03.html">常见游戏性能优化 · 第一次入水卡，预热后内存又不降</a><a  href="tutorials-ea53af2efd95.html">开放世界换区时怎样加载和卸载场景 · 怎样提前铺路又不在边界反复装卸</a><a  href="tutorials-44448c73f503.html">开放世界换区时怎样加载和卸载场景 · 怎样在 Unity 里逐块铺开海港</a><a  href="tutorials-6b6e75fcb2f0.html">开放世界换区时怎样加载和卸载场景</a><a  href="tutorials-174cfe3f0c06.html">一张贴图更新后客户端下载哪些资源 · 用原生 AssetBundle 核对真实下载清单</a><a  href="tutorials-aa46e6169ca3.html">一张贴图更新后客户端下载哪些资源 · 新图已就绪，为什么还要等两张卡关闭</a><a  href="docs-25011d48bc17.html">游戏启动时间优化与关键路径分析</a><a  href="labs-f5d87f4b985a.html">资源批量下载与流水线加载的性能对照</a><a  href="docs-68b0e6702ae2.html">游戏资源下载与加载调度系统的设计与实现</a><a  href="docs-90ab6ce4e0df.html">Unity 微信小游戏的启动流程与运行机制</a><a  href="interview.html">面试宝典</a></div></div>
+<aside class="outline"><h3><svg aria-hidden="true" class="lucide lucide-list" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" /> </svg>本页目录</h3><a class="level2" href="#%E5%9F%BA%E7%A1%80%E5%8E%9F%E7%90%86">基础原理</a><a class="level3" href="#%E4%B8%80%E4%BB%BD%E8%A7%92%E8%89%B2%E8%B5%84%E6%BA%90%E7%BB%8F%E5%8E%86%E4%BA%86%E5%93%AA%E4%BA%9B%E7%8A%B6%E6%80%81">一份角色资源经历了哪些状态</a><a class="level3" href="#unity-%E5%BC%82%E6%AD%A5%E5%8A%A0%E8%BD%BD%E7%9A%84%E5%BA%95%E5%B1%82%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86">Unity 异步加载的底层工作原理</a><a class="level3" href="#assetbundle-%E4%B8%8E-yooasset-%E6%80%8E%E6%A0%B7%E5%AE%8C%E6%88%90%E4%B8%80%E6%AC%A1%E5%BC%82%E6%AD%A5%E5%8A%A0%E8%BD%BD">AssetBundle 与 YooAsset 怎样完成一次异步加载</a><a class="level3" href="#%E9%A2%84%E5%8A%A0%E8%BD%BD%E7%9A%84%E8%AE%BE%E8%AE%A1%E5%8E%9F%E7%90%86">预加载的设计原理</a><a class="level2" href="#%E8%BF%99%E4%B8%AA%E5%8E%9F%E7%90%86%E5%8F%AF%E4%BB%A5%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98">这个原理可以解决什么问题</a><a class="level3" href="#%E6%96%87%E4%BB%B6%E4%B8%8B%E8%BD%BD%E5%AE%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%98%E8%A6%81%E5%8A%A0%E8%BD%BD">文件下载完为什么还要加载</a><a class="level3" href="#%E4%B8%BB%E5%8C%85%E5%85%88%E5%88%B0%E6%97%B6%E8%83%BD%E5%81%9A%E5%93%AA%E4%BA%9B%E4%BA%8B">主包先到时能做哪些事</a><a class="level3" href="#%E5%BC%82%E6%AD%A5%E5%8A%A0%E8%BD%BD%E5%AE%8C%E6%88%90%E6%97%B6%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%98%E4%BC%9A%E5%8D%A1%E4%B8%80%E5%B8%A7">异步加载完成时为什么还会卡一帧</a><a class="level3" href="#%E5%AF%B9%E8%B1%A1%E5%B7%B2%E7%BB%8F%E9%A2%84%E5%AE%9E%E4%BE%8B%E5%8C%96%E4%B8%BA%E4%BB%80%E4%B9%88%E7%AC%AC%E4%B8%80%E6%AC%A1%E6%BF%80%E6%B4%BB%E4%BB%8D%E7%84%B6%E5%8D%A1%E9%A1%BF">对象已经预实例化，为什么第一次激活仍然卡顿</a><a class="level3" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E7%AC%AC%E4%B8%80%E6%AC%A1%E9%87%8A%E6%94%BE%E6%8A%80%E8%83%BD%E5%8D%A1%E9%A1%BF%E7%AC%AC%E4%BA%8C%E6%AC%A1%E6%AD%A3%E5%B8%B8">为什么第一次释放技能卡顿，第二次正常</a><a class="level3" href="#%E5%BC%82%E6%AD%A5%E5%8A%A0%E8%BD%BD%E5%9C%BA%E6%99%AF%E4%B8%BA%E4%BB%80%E4%B9%88%E5%81%9C%E5%9C%A8-09">异步加载场景为什么停在 0.9</a><a class="level3" href="#%E6%80%8E%E6%A0%B7%E6%8C%89%E9%A6%96%E6%AC%A1%E4%BD%BF%E7%94%A8%E6%97%B6%E9%97%B4%E5%AE%89%E6%8E%92%E8%B5%84%E6%BA%90">怎样按首次使用时间安排资源</a><a class="level3" href="#%E9%A2%84%E5%8A%A0%E8%BD%BD%E6%80%8E%E6%A0%B7%E6%8E%A7%E5%88%B6%E5%86%85%E5%AD%98%E5%B3%B0%E5%80%BC">预加载怎样控制内存峰值</a><a class="level3" href="#%E6%80%8E%E6%A0%B7%E9%AA%8C%E8%AF%81%E4%B8%80%E6%AC%A1%E9%A2%84%E5%8A%A0%E8%BD%BD%E4%BC%98%E5%8C%96%E6%98%AF%E5%90%A6%E7%9C%9F%E6%AD%A3%E6%9C%89%E6%95%88">怎样验证一次预加载优化是否真正有效</a><a class="level2" href="#%E5%8F%AF%E6%8B%93%E5%B1%95%E9%A1%B9">可拓展项</a><a href="#related">关联阅读</a><h3>反向引用 · 11</h3><a  href="tutorials-815a73934a03.html">常见游戏性能优化 · 第一次入水卡，预热后内存又不降</a><a  href="tutorials-ea53af2efd95.html">开放世界换区时怎样加载和卸载场景 · 怎样提前铺路又不在边界反复装卸</a><a  href="tutorials-44448c73f503.html">开放世界换区时怎样加载和卸载场景 · 怎样在 Unity 里逐块铺开海港</a><a  href="tutorials-6b6e75fcb2f0.html">开放世界换区时怎样加载和卸载场景</a><a  href="tutorials-174cfe3f0c06.html">一张贴图更新后客户端下载哪些资源 · 用原生 AssetBundle 核对真实下载清单</a><a  href="tutorials-aa46e6169ca3.html">一张贴图更新后客户端下载哪些资源 · 新图已就绪，为什么还要等两张卡关闭</a><a  href="docs-25011d48bc17.html">游戏启动时间优化与关键路径分析</a><a  href="labs-f5d87f4b985a.html">资源批量下载与流水线加载的性能对照</a><a  href="docs-68b0e6702ae2.html">游戏资源下载与加载调度系统的设计与实现</a><a  href="docs-90ab6ce4e0df.html">Unity 微信小游戏的启动流程与运行机制</a><a  href="interview.html">面试宝典</a></aside>
+</main>
+<footer><div class="wrap"><a href="index.html" class="brand"><img alt="" width="34" height="34" src="mark.svg">客户端手记</a><span>580 篇知识条目　·　由 <a href="https://quartz.jzhao.xyz/">Quartz</a> 构建</span><a href="#top">回到顶部 ↑</a></div></footer>
+<dialog id="search" aria-label="搜索知识库"><div class="query"><svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg><input type="search" placeholder="搜索标题、正文、标签或 API" aria-label="关键词" autofocus><button aria-label="关闭搜索"><svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button></div><div id="results" aria-live="polite"></div></dialog>
+</body></html>

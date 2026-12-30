@@ -1,0 +1,3 @@
+﻿12 units x 1 ms / 4 ms budget: 4,20,36 PASS
+single indivisible 9 ms step exceeds 4 ms budget, second step left pending PASS
+zero budget and count limit PASS

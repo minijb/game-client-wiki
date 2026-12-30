@@ -1,0 +1,1 @@
+InvalidOperationException: Can't call GetSingletonEntity() on queries containing enableable component types.

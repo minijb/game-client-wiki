@@ -1,0 +1,2 @@
+STUDY ecb=ok 3->2->1 old=2:1 next=2:2 newChunk=True
+STUDY build=Succeeded

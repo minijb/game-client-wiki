@@ -1,0 +1,5 @@
+STUDY mode=0 count=2 x=0.125 homing=same disabled=0 noVelocity=0
+STUDY mode=1 count=2 x=0.25 homing=same disabled=0 noVelocity=0
+STUDY mode=2 count=2 x=0.375 homing=same disabled=0 noVelocity=0
+STUDY mode=3 count=2 x=0.5 homing=same disabled=0 noVelocity=0
+STUDY query+ECB.Instantiate and 3 modes PASS
