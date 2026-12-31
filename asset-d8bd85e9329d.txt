@@ -1,0 +1,11 @@
+--- a/lparser.c
++++ b/lparser.c
+@@ -1095,7 +1095,7 @@
+   primaryexp(ls, v);
+   for (;;) {
+     switch (ls->t.token) {
+-      case '.': {  /* fieldsel */
++      case '@': case '.': {  /* fieldsel */
+         fieldsel(ls, v);
+         break;
+       }

@@ -1,0 +1,235 @@
+--- a/lcode.c
++++ b/lcode.c
+@@ -1819,27 +1819,52 @@
+
+ /* The receiver and the result share a temporary register, never a local. */
+ void luaK_optfield (FuncState *fs, expdesc *t, expdesc *key,
+-                    int optional, int *exits) {
++                    int optional, int mode, int *exits) {
+   int r = t->u.info;
+   lua_assert(t->k == VNONRELOC && r == fs->freereg-1);
+   str2K(fs, key);
+   if (optional) {
+     int j;
+-    int n = nilK(fs);
+-    if (n <= MAXARG_B)
+-      luaK_codeABCk(fs, OP_EQK, r, n, 0, 1);
++    if (mode != 'B' && isKstr(fs, key)) {
++      luaK_codeABCk(fs, OP_GETSAFE, r, key->u.info, 0, mode == 'D');
++      if (mode == 'C') {
++        j = luaK_jump(fs);
++        luaK_concat(fs, &j, *exits);
++        *exits = j;
++      }
++      return;
++    }
+     else {
+-      int tmp = fs->freereg;
+-      luaK_reserveregs(fs, 1);
+-      luaK_nil(fs, tmp, 1);
+-      luaK_codeABCk(fs, OP_EQ, r, tmp, 0, 1);
+-      fs->freereg--;
+-    }
+-    j = luaK_jump(fs);
+-    luaK_concat(fs, &j, *exits);
+-    *exits = j;
++      int n = nilK(fs);
++      if (n <= MAXARG_B)
++        luaK_codeABCk(fs, OP_EQK, r, n, 0, 1);
++      else {
++        int tmp = fs->freereg;
++        luaK_reserveregs(fs, 1);
++        luaK_nil(fs, tmp, 1);
++        luaK_codeABCk(fs, OP_EQ, r, tmp, 0, 1);
++        fs->freereg--;
++      }
++      j = luaK_jump(fs);
++      luaK_concat(fs, &j, *exits);
++      *exits = j;
++    }
+   }
+   luaK_indexed(fs, t, key);
+   luaK_exp2nextreg(fs, t);
+   lua_assert(t->u.info == r);
+ }
++
++void luaK_endopt (FuncState *fs, int start, int exits) {
++  int pc;
++  luaK_patchtohere(fs, exits);
++  for (pc = start; pc < fs->pc; ++pc) {
++    Instruction *i = fs->f->code + pc;
++    if (GET_OPCODE(*i) == OP_GETSAFE && GETARG_k(*i)) {
++      int delta = fs->pc - (pc + 1);
++      if (delta > MAXARG_C)
++        luaK_semerror(fs->ls, "optional chain exceeds inline jump range");
++      SETARG_C(*i, delta);
++    }
++  }
++}
+--- a/lcode.h
++++ b/lcode.h
+@@ -79,7 +79,8 @@
+ LUAI_FUNC int luaK_exp2RK (FuncState *fs, expdesc *e);
+ LUAI_FUNC void luaK_self (FuncState *fs, expdesc *e, expdesc *key);
+ LUAI_FUNC void luaK_optfield (FuncState *fs, expdesc *t, expdesc *key,
+-                               int optional, int *exits);
++                               int optional, int mode, int *exits);
++LUAI_FUNC void luaK_endopt (FuncState *fs, int start, int exits);
+ LUAI_FUNC void luaK_indexed (FuncState *fs, expdesc *t, expdesc *k);
+ LUAI_FUNC void luaK_goiftrue (FuncState *fs, expdesc *e);
+ LUAI_FUNC void luaK_goiffalse (FuncState *fs, expdesc *e);
+--- a/ldebug.c
++++ b/ldebug.c
+@@ -614,7 +614,7 @@
+     }
+     /* other instructions can do calls through metamethods */
+     case OP_SELF: case OP_GETTABUP: case OP_GETTABLE:
+-    case OP_GETI: case OP_GETFIELD:
++    case OP_GETI: case OP_GETFIELD: case OP_GETSAFE:
+       tm = TM_INDEX;
+       break;
+     case OP_SETTABUP: case OP_SETTABLE: case OP_SETI: case OP_SETFIELD:
+--- a/ljumptab.h
++++ b/ljumptab.h
+@@ -107,6 +107,7 @@
+ &&L_OP_CLOSURE,
+ &&L_OP_VARARG,
+ &&L_OP_VARARGPREP,
+-&&L_OP_EXTRAARG
++&&L_OP_EXTRAARG,
++&&L_OP_GETSAFE
+
+ };
+--- a/lopcodes.c
++++ b/lopcodes.c
+@@ -100,5 +100,6 @@
+  ,opmode(0, 1, 0, 0, 1, iABC)		/* OP_VARARG */
+  ,opmode(0, 0, 1, 0, 1, iABC)		/* OP_VARARGPREP */
+  ,opmode(0, 0, 0, 0, 0, iAx)		/* OP_EXTRAARG */
++ ,opmode(0, 0, 0, 0, 1, iABC) /* OP_GETSAFE */
+ };
+
+--- a/lopcodes.h
++++ b/lopcodes.h
+@@ -305,11 +305,12 @@
+
+ OP_VARARGPREP,/*A	(adjust vararg parameters)			*/
+
+-OP_EXTRAARG/*	Ax	extra (larger) argument for previous opcode	*/
++OP_EXTRAARG,/*	Ax	extra (larger) argument for previous opcode	*/
++OP_GETSAFE /* A B C k, k selects inline C vs JMP */
+ } OpCode;
+
+
+-#define NUM_OPCODES	((int)(OP_EXTRAARG) + 1)
++#define NUM_OPCODES	((int)(OP_GETSAFE) + 1)
+
+
+
+--- a/lopnames.h
++++ b/lopnames.h
+@@ -96,6 +96,7 @@
+   "VARARG",
+   "VARARGPREP",
+   "EXTRAARG",
++  "GETSAFE",
+   NULL
+ };
+
+--- a/lparser.c
++++ b/lparser.c
+@@ -24,6 +24,7 @@
+ #include "lobject.h"
+ #include "lopcodes.h"
+ #include "lparser.h"
++#include <stdlib.h>
+ #include "lstate.h"
+ #include "lstring.h"
+ #include "ltable.h"
+@@ -1097,15 +1098,19 @@
+     switch (ls->t.token) {
+       case TK_OPT: {
+         int exits = NO_JUMP;
++        int start;
++        const char *env = getenv("LUA_OPT_MODE");
++        int mode = (env && (*env == 'B' || *env == 'C')) ? *env : 'D';
+         luaK_exp2nextreg(fs, v);
++        start = fs->pc;
+         do {
+           expdesc key;
+           int optional = (ls->t.token == TK_OPT);
+           luaX_next(ls);
+           codename(ls, &key);
+-          luaK_optfield(fs, v, &key, optional, &exits);
++          luaK_optfield(fs, v, &key, optional, mode, &exits);
+         } while (ls->t.token == TK_OPT || ls->t.token == '.');
+-        luaK_patchtohere(fs, exits);
++        luaK_endopt(fs, start, exits);
+         return;  /* only field reads after the first ?. */
+       }
+       case '.': {  /* fieldsel */
+--- a/luac.c
++++ b/luac.c
+@@ -404,6 +404,12 @@
+    case OP_GETI:
+ 	printf("%d %d %d",a,b,c);
+ 	break;
++   case OP_GETSAFE:
++        printf("%d %d %d %d",a,b,c,isk);
++        printf(COMMENT); PrintConstant(f,b);
++        if (isk) printf(" -> %d",pc+2+c);
++        else printf(" + JMP");
++        break;
+    case OP_GETFIELD:
+ 	printf("%d %d %d",a,b,c);
+ 	printf(COMMENT); PrintConstant(f,c);
+--- a/lundump.h
++++ b/lundump.h
+@@ -24,7 +24,7 @@
+ #define MYINT(s)	(s[0]-'0')  /* assume one-digit numerals */
+ #define LUAC_VERSION	(MYINT(LUA_VERSION_MAJOR)*16+MYINT(LUA_VERSION_MINOR))
+
+-#define LUAC_FORMAT	0	/* this is the official format */
++#define LUAC_FORMAT 0xA7 /* private experimental format */
+
+ /* load one chunk; from lundump.c */
+ LUAI_FUNC LClosure* luaU_undump (lua_State* L, ZIO* Z, const char* name);
+--- a/lvm.c
++++ b/lvm.c
+@@ -811,6 +811,11 @@
+   switch (op) {  /* finish its execution */
+     case OP_MMBIN: case OP_MMBINI: case OP_MMBINK: {
+       setobjs2s(L, base + GETARG_A(*(ci->u.l.savedpc - 2)), --L->top);
++      break;
++    }
++    case OP_GETSAFE: {
++      setobjs2s(L, base + GETARG_A(inst), --L->top);
++      if (!GETARG_k(inst)) ci->u.l.savedpc++;
+       break;
+     }
+     case OP_UNM: case OP_BNOT: case OP_LEN:
+@@ -1250,6 +1255,24 @@
+         }
+         vmbreak;
+       }
++      vmcase(OP_GETSAFE) {
++        TValue *obj = s2v(ra);
++        if (ttisnil(obj)) {
++          if (GETARG_k(i)) { pc += GETARG_C(i); }
++          else { donextjump(ci); }
++        }
++        else {
++          const TValue *slot;
++          TValue *rc = KB(i);
++          TString *key = tsvalue(rc);
++          if (luaV_fastget(L, obj, key, slot, luaH_getshortstr)) {
++            setobj2s(L, ra, slot);
++          }
++          else { Protect(luaV_finishget(L, obj, rc, ra, slot)); }
++          if (!GETARG_k(i)) pc++;
++        }
++        vmbreak;
++      }
+       vmcase(OP_GETFIELD) {
+         const TValue *slot;
+         TValue *rb = vRB(i);

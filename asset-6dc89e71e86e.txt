@@ -1,0 +1,12 @@
+
+function <read:1,1> (9 instructions at 000001BF56276BA0)
+1 param, 2 slots, 0 upvalues, 1 local, 3 constants, 0 functions
+	1	[1]	MOVE     	1 0
+	2	[1]	EQK      	1 1 1	; nil
+	3	[1]	JMP      	4	; to 8
+	4	[1]	GETFIELD 	1 1 0	; "item"
+	5	[1]	EQK      	1 1 1	; nil
+	6	[1]	JMP      	1	; to 8
+	7	[1]	GETFIELD 	1 1 2	; "icon"
+	8	[1]	RETURN1  	1
+	9	[1]	RETURN0  	

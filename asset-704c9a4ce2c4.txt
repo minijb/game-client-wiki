@@ -1,0 +1,8 @@
+
+function <read:1,1> (5 instructions at 0000029C45ED6BA0)
+1 param, 2 slots, 0 upvalues, 1 local, 2 constants, 0 functions
+	1	[1]	MOVE     	1 0
+	2	[1]	GETSAFE  	1 0 1 1	; "item" -> 4
+	3	[1]	GETSAFE  	1 1 0 1	; "icon" -> 4
+	4	[1]	RETURN1  	1
+	5	[1]	RETURN0  	

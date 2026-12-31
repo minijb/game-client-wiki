@@ -1,0 +1,10 @@
+
+function <read:1,1> (7 instructions at 000001761AB16BA0)
+1 param, 2 slots, 0 upvalues, 1 local, 2 constants, 0 functions
+	1	[1]	MOVE     	1 0
+	2	[1]	GETSAFE  	1 0 0 0	; "item" + JMP
+	3	[1]	JMP      	2	; to 6
+	4	[1]	GETSAFE  	1 1 0 0	; "icon" + JMP
+	5	[1]	JMP      	0	; to 6
+	6	[1]	RETURN1  	1
+	7	[1]	RETURN0  	

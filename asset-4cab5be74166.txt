@@ -1,0 +1,100 @@
+--- a/lcode.c
++++ b/lcode.c
+@@ -1816,3 +1816,30 @@
+     }
+   }
+ }
++
++/* The receiver and the result share a temporary register, never a local. */
++void luaK_optfield (FuncState *fs, expdesc *t, expdesc *key,
++                    int optional, int *exits) {
++  int r = t->u.info;
++  lua_assert(t->k == VNONRELOC && r == fs->freereg-1);
++  str2K(fs, key);
++  if (optional) {
++    int j;
++    int n = nilK(fs);
++    if (n <= MAXARG_B)
++      luaK_codeABCk(fs, OP_EQK, r, n, 0, 1);
++    else {
++      int tmp = fs->freereg;
++      luaK_reserveregs(fs, 1);
++      luaK_nil(fs, tmp, 1);
++      luaK_codeABCk(fs, OP_EQ, r, tmp, 0, 1);
++      fs->freereg--;
++    }
++    j = luaK_jump(fs);
++    luaK_concat(fs, &j, *exits);
++    *exits = j;
++  }
++  luaK_indexed(fs, t, key);
++  luaK_exp2nextreg(fs, t);
++  lua_assert(t->u.info == r);
++}
+--- a/lcode.h
++++ b/lcode.h
+@@ -78,6 +78,8 @@
+ LUAI_FUNC void luaK_exp2val (FuncState *fs, expdesc *e);
+ LUAI_FUNC int luaK_exp2RK (FuncState *fs, expdesc *e);
+ LUAI_FUNC void luaK_self (FuncState *fs, expdesc *e, expdesc *key);
++LUAI_FUNC void luaK_optfield (FuncState *fs, expdesc *t, expdesc *key,
++                               int optional, int *exits);
+ LUAI_FUNC void luaK_indexed (FuncState *fs, expdesc *t, expdesc *k);
+ LUAI_FUNC void luaK_goiftrue (FuncState *fs, expdesc *e);
+ LUAI_FUNC void luaK_goiffalse (FuncState *fs, expdesc *e);
+--- a/llex.c
++++ b/llex.c
+@@ -43,7 +43,7 @@
+     "in", "local", "nil", "not", "or", "repeat",
+     "return", "then", "true", "until", "while",
+     "//", "..", "...", "==", ">=", "<=", "~=",
+-    "<<", ">>", "::", "<eof>",
++    "<<", ">>", "::", "?.", "<eof>",
+     "<number>", "<integer>", "<name>", "<string>"
+ };
+
+@@ -507,6 +507,11 @@
+         if (check_next1(ls, '=')) return TK_NE;  /* '~=' */
+         else return '~';
+       }
++      case '?': {
++        next(ls);
++        if (check_next1(ls, '.')) return TK_OPT;
++        return '?';
++      }
+       case ':': {
+         next(ls);
+         if (check_next1(ls, ':')) return TK_DBCOLON;  /* '::' */
+--- a/llex.h
++++ b/llex.h
+@@ -38,7 +38,7 @@
+   /* other terminal symbols */
+   TK_IDIV, TK_CONCAT, TK_DOTS, TK_EQ, TK_GE, TK_LE, TK_NE,
+   TK_SHL, TK_SHR,
+-  TK_DBCOLON, TK_EOS,
++  TK_DBCOLON, TK_OPT, TK_EOS,
+   TK_FLT, TK_INT, TK_NAME, TK_STRING
+ };
+
+--- a/lparser.c
++++ b/lparser.c
+@@ -1095,6 +1095,19 @@
+   primaryexp(ls, v);
+   for (;;) {
+     switch (ls->t.token) {
++      case TK_OPT: {
++        int exits = NO_JUMP;
++        luaK_exp2nextreg(fs, v);
++        do {
++          expdesc key;
++          int optional = (ls->t.token == TK_OPT);
++          luaX_next(ls);
++          codename(ls, &key);
++          luaK_optfield(fs, v, &key, optional, &exits);
++        } while (ls->t.token == TK_OPT || ls->t.token == '.');
++        luaK_patchtohere(fs, exits);
++        return;  /* only field reads after the first ?. */
++      }
+       case '.': {  /* fieldsel */
+         fieldsel(ls, v);
+         break;

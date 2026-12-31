@@ -1,0 +1,174 @@
+"""在新目录重建 Lua 5.4.2 可选链实验。默认只复核随文保存的证据。"""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+from statistics import median
+import tarfile
+import tempfile
+import urllib.request
+
+HERE = Path(__file__).resolve().parent
+URL = "https://www.lua.org/ftp/lua-5.4.2.tar.gz"
+SHA256 = "11570d97e9d7303c0a59567ed1ac7c648340cd0db10d5fd594c09223ef2f524f"
+FLAGS = ["-O2", "-DNDEBUG", "-D_CRT_SECURE_NO_WARNINGS"]
+CALLS = 2_048_000
+ROUNDS = 12
+# 每 256 项中读取到 17 的项数
+HITS = dict(hit2=256, rootNil2=0, itemNil2=0, mix25=192,
+            mix50=128, meta2=256, hit4=256, itemNil4=0)
+DISPATCH = {"A": [6, 6, 4], "B": [6, 5, 3], "C": [4, 4, 3], "D": [4, 4, 3]}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def check_evidence(folder):
+    rows = (folder / "check.tsv").read_text().splitlines()
+    expected = [f"{label}\t{m}\t{count}" for m in "BCD"
+                for label, count in (("PASS", 28), ("compare", 2964))]
+    require(rows == expected, "正确性检查记录不完整")
+    rows = (folder / "dispatch.tsv").read_text().splitlines()
+    require(rows == ["\t".join(map(str, [m, *counts])) for m, counts in DISPATCH.items()],
+            "计数钩子的记录与预期不符")
+    for mode, size in zip("ABCD", [13, 9, 7, 5]):
+        listing = (folder / f"{mode}-list.txt").read_text()
+        ops = re.findall(r"^\s*\d+\s+\[\d+\]\s+(\w+)", listing, re.M)
+        require(len(ops) == size and ops.count("GETSAFE") == (2 if mode in "CD" else 0),
+                f"{mode} 指令清单不符")
+    print("PASS: 28 cases + 2964 comparisons per mode, listings and count hooks")
+
+
+def summarize(folder):
+    samples = {(name, m): [] for name in HITS for m in "ABCD"}
+    for filename in ("samples.tsv", "samples2.tsv"):
+        seen = set()
+        for line in (folder / filename).read_text().splitlines():
+            name, rep, m, ms, total = line.split()
+            key = (name, int(rep), m)
+            require(1 <= key[1] <= ROUNDS and key not in seen, f"{filename}: {key}")
+            seen.add(key)
+            require(int(total) == HITS[name] * 17 * (CALLS // 256), f"错误的累加值 {key}")
+            require(0 < float(ms) < float("inf"), f"非法耗时 {key}")
+            samples[name, m].append(float(ms))
+        require(len(seen) == len(samples) * ROUNDS, f"{filename} 存在缺失样本")
+    print("case\tA(ms)\tB(ms)\tC(ms)\tD(ms)\t(B-D)/B")
+    for name in HITS:
+        a, b, c, d = [median(samples[name, m]) for m in "ABCD"]
+        print(f"{name}\t{a:.1f}\t{b:.1f}\t{c:.1f}\t{d:.1f}\t{1-d/b:.1%}")
+
+
+def prepare(src, archive):
+    src.mkdir()
+    if archive is None:
+        archive = src.parent / "lua-5.4.2.tar.gz"
+        with urllib.request.urlopen(URL, timeout=60) as response:
+            archive.write_bytes(response.read())
+    require(hashlib.sha256(archive.read_bytes()).hexdigest() == SHA256,
+            "请使用 Lua 官网上的 lua-5.4.2.tar.gz 原始压缩包")
+    with tarfile.open(archive, "r:gz") as tar:
+        for member in tar:
+            if member.isfile() and re.fullmatch(r"lua-5\.4\.2/src/\w+\.[ch]", member.name):
+                (src / Path(member.name).name).write_bytes(tar.extractfile(member).read())
+
+
+def build(src, *, interpreter=True, jumptable=False):
+    print("Building", src.name, "(jump table)" if jumptable else "", flush=True)
+    if not jumptable:
+        files = sorted(p.name for p in src.glob("*.c"))
+        subprocess.run(["clang", *FLAGS, "-c", *files], cwd=src, check=True)
+    ext = ".o" if (src / "lapi.o").exists() else ".obj"
+    objs = sorted(p.name for p in src.glob("*" + ext) if p.stem not in ("luac", "lua", "vm-jump"))
+    if jumptable:
+        subprocess.run(["clang", *FLAGS, "-DLUA_USE_JUMPTABLE=1", "-c", "lvm.c",
+                        "-o", "vm-jump" + ext], cwd=src, check=True)
+        objs[objs.index("lvm" + ext)] = "vm-jump" + ext
+    targets = ["lua"] if jumptable else (["lua", "luac"] if interpreter else ["luac"])
+    for target in targets:
+        exe = "lua-jump.exe" if jumptable else target + ".exe"
+        subprocess.run(["clang", *objs, target + ext, "-o", exe], cwd=src, check=True)
+
+
+def reproduce(work, archive, timing):
+    stock, alias, syntax, vm = [work / n for n in ("stock", "alias", "syntax", "vm")]
+    prepare(stock, archive)
+    for folder, patches in [(alias, ["alias"]), (syntax, ["syntax"]), (vm, ["syntax", "getsafe"])]:
+        shutil.copytree(stock, folder)
+        for name in patches:
+            # 只在新建的源码目录应用补丁，避免上层仓库和全局换行设置干扰复跑。
+            subprocess.run(["git", "-c", "core.autocrlf=false", "apply", HERE / (name + ".patch")],
+                           cwd=folder, check=True, env={**os.environ, "GIT_CEILING_DIRECTORIES": str(work)})
+    for folder in (stock, alias, syntax, vm):
+        build(folder, interpreter=folder in (stock, vm))
+    build(vm, jumptable=True)
+    for script in HERE.glob("*.lua"):
+        shutil.copyfile(script, work / script.name)
+
+    def run(exe, *args, mode="D", code=None):
+        result = subprocess.run([exe, *args], cwd=work, input=code, text=True,
+                                stdout=subprocess.PIPE, check=True,
+                                env={**os.environ, "LUA_OPT_MODE": mode})
+        return result.stdout
+
+    lua = vm / "lua.exe"
+    original = stock / "lua.exe"
+    run(alias / "luac.exe", "-o", "alias.luac", "-", code='local t={icon="gem"}; return t@icon')
+    run(syntax / "luac.exe", "-o", "syntax.luac", "-",
+        code="return function(s) return s?.item?.icon end")
+    run(original, "-E", "-e", """
+        assert(not load('return s?.item'))
+        assert(assert(loadfile('alias.luac'))() == 'gem')
+        local read = assert(loadfile('syntax.luac'))()
+        assert(read({item={icon='gem'}})=='gem' and read(nil)==nil
+               and read({})==nil and read({item={icon=false}})==false)
+    """)
+    checks = ""
+    for m in "ABCD":
+        run(lua, "-E", "setup.lua", m, mode=m)
+        text = run(vm / "luac.exe", "-p", "-l", m + "2.luac")
+        (work / (m + "-list.txt")).write_text(text)
+        if m != "A":
+            passed = run(lua, "-E", "cases.lua", mode=m)
+            require(passed == run(vm / "lua-jump.exe", "-E", "cases.lua", mode=m),
+                    "跳转表与默认分发的结果不同")
+            checks += passed + run(lua, "-E", "compare.lua", mode=m)
+    for exe, filename in [(original, "D2.luac"), (lua, "syntax.luac")]:
+        run(exe, "-E", "-e", f"""
+            local f, err = loadfile('{filename}')
+            assert(not f and err:match('format mismatch'))
+        """)
+    print("PASS: original VM, private format rejection in both directions, jump table")
+    (work / "check.tsv").write_text(checks)
+    (work / "dispatch.tsv").write_text(run(lua, "-E", "hits.lua"))
+    check_evidence(work)
+    if timing:
+        for filename in ("samples.tsv", "samples2.tsv"):
+            print("Timing", filename, flush=True)
+            raw = run(lua, "-E", "bench.lua", str(CALLS), str(ROUNDS))
+            (work / filename).write_text(raw)
+        summarize(work)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--build", action="store_true", help="从 Lua 5.4.2 重建并测试")
+    parser.add_argument("--bench", action="store_true", help="重建、测试并计时两批")
+    parser.add_argument("--archive", type=Path, help="使用已有官方源码包，跳过下载")
+    parser.add_argument("--out", type=Path, help="使用尚不存在的输出目录，默认新建临时目录")
+    args = parser.parse_args()
+    if args.build or args.bench:
+        if args.out:
+            work = args.out.resolve()
+            work.mkdir(parents=True, exist_ok=False)
+        else:
+            work = Path(tempfile.mkdtemp(prefix="lua-optional-"))
+        print("Output:", work, flush=True)
+        reproduce(work, args.archive, args.bench)
+    else:
+        check_evidence(HERE / "evidence")
+        summarize(HERE / "evidence")
